@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/noto-sans-malayalam/wght.css';
+@import './tokens.css';
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--fg-muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+  --color-live: var(--live);
+  --color-gold: var(--gold);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-glass: var(--glass);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --font-sans: var(--font-sans);
+  --text-xs: var(--fs-xs);
+  --text-sm: var(--fs-sm);
+  --text-base: var(--fs-base);
+  --text-lg: var(--fs-lg);
+  --text-xl: var(--fs-xl);
+  --text-2xl: var(--fs-2xl);
+  --text-hero: var(--fs-hero);
+  --shadow-card: var(--shadow-1);
+  --shadow-pop: var(--shadow-2);
+}
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  letter-spacing: -0.011em;
+  font-feature-settings: 'cv11' 1, 'ss03' 1;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+:lang(ml) { font-family: var(--font-ml); }
+/* Malayalam glyphs need extra leading, and no negative tracking */
+html[lang='ml'] body { line-height: 1.65; letter-spacing: 0; font-feature-settings: normal; }
+h1, h2, h3 { line-height: 1.3; text-wrap: balance; letter-spacing: -0.02em; }
+html[lang='ml'] :is(h1, h2, h3) { letter-spacing: 0; }
+.num, .tabular { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
+
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+*, *::before, *::after { -webkit-tap-highlight-color: transparent; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.safe-b { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+
+@keyframes rc-shimmer { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+.skeleton {
+  background: linear-gradient(90deg, var(--surface-2) 25%, color-mix(in oklab, var(--surface-2), var(--surface) 70%) 50%, var(--surface-2) 75%);
+  background-size: 200% 100%;
+  animation: rc-shimmer 1.6s linear infinite;
+}
+@keyframes rc-flash { from { background-color: var(--accent-soft) } to { background-color: transparent } }
+.flash { animation: rc-flash 1.2s ease-out; }
+@keyframes rc-sheet-in { from { transform: translateY(100%) } to { transform: translateY(0) } }
+@keyframes rc-sheet-out { from { transform: translateY(0) } to { transform: translateY(100%) } }
+@keyframes rc-fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes rc-fade-out { from { opacity: 1 } to { opacity: 0 } }
+@keyframes rc-pop { from { opacity: 0; transform: scale(0.96) } to { opacity: 1; transform: scale(1) } }
+@keyframes rc-toast-in { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: translateY(0) } }
+.sheet-content[data-state='open'] { animation: rc-sheet-in 220ms var(--ease); }
+.sheet-content[data-state='closed'] { animation: rc-sheet-out 160ms ease-in; }
+.overlay[data-state='open'] { animation: rc-fade-in 180ms ease-out; }
+.overlay[data-state='closed'] { animation: rc-fade-out 150ms ease-in; }
+.dialog-content[data-state='open'] { animation: rc-pop 180ms var(--ease); }
+.toast[data-state='open'] { animation: rc-toast-in 200ms var(--ease); }
+.toast[data-state='closed'] { animation: rc-fade-out 150ms ease-in; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .skeleton { animation: none; }
+}
+@media print { .no-print { display: none !important; } }
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+}
+
+@keyframes rc-live { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--live) 55%, transparent) } 100% { box-shadow: 0 0 0 7px transparent } }
+.live-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--live); animation: rc-live 1.8s ease-out infinite; }
+details > summary { list-style: none; }
+details > summary::-webkit-details-marker { display: none; }
+details[open] > summary .chev { transform: rotate(180deg); }
+
+/* ---- Textures (reusable). All cheap: static SVG data-URIs + gradients, no blur, no animation. ----
+   .bg-pattern  Islamic star tile behind content; fades out via mask. Put on a positioned container; content stays above (z-index -1 layer).
+   .bg-pattern-top / .bg-pattern-bottom  set fade direction (default: fades downward).
+   .bg-glow     soft emerald radial glow (stronger in dark). .bg-dots  hairline dotted grid, fades downward.
+   .bg-grain    fixed film-grain overlay; put once on the app root. */
+@layer base { .bg-pattern, .bg-dots { position: relative; isolation: isolate; } }
+.bg-pattern::before, .bg-dots::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  -webkit-mask-image: var(--pattern-mask, linear-gradient(to bottom, #000 0%, transparent 85%));
+  mask-image: var(--pattern-mask, linear-gradient(to bottom, #000 0%, transparent 85%));
+}
+.bg-pattern::before { background-image: var(--texture-pattern); background-size: 44px 44px; background-position: center top; opacity: var(--pattern-opacity); }
+.bg-dots::before { background-image: var(--texture-dots); background-size: 16px 16px; opacity: var(--dots-opacity); }
+.bg-pattern-bottom { --pattern-mask: linear-gradient(to top, #000 0%, transparent 85%); }
+.bg-pattern-top { --pattern-mask: linear-gradient(to bottom, #000 0%, transparent 85%); }
+.bg-pattern-fade-x { --pattern-mask: radial-gradient(ellipse 80% 90% at 50% 0%, #000 0%, transparent 75%); }
+.bg-glow { background-image: radial-gradient(ellipse 38% 45% at 38% 55%, color-mix(in oklab, var(--live) var(--glow-strength), transparent), transparent 100%); }
+.bg-grain::after {
+  content: ''; position: fixed; inset: 0; z-index: 100; pointer-events: none;
+  background-image: var(--texture-grain); background-size: 160px 160px; opacity: var(--grain-opacity);
+}
+@media print { .bg-grain::after { display: none; } }
+
+/* ---- Native feel ---- */
+body { min-height: 100dvh; overflow-x: clip; -webkit-overflow-scrolling: touch; }
+img, svg, button, nav, header, a { -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; user-drag: none; }
+:focus:not(:focus-visible) { outline: none; }
+:focus-visible { outline-width: 2px; outline-offset: 2px; outline-color: color-mix(in oklab, var(--ring) 70%, transparent); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; }
+.overscroll-contain { overscroll-behavior: contain; }
+@media (pointer: coarse) {
+  /* UI chrome is not selectable on touch; copyable data opts back in below */
+  body { -webkit-user-select: none; user-select: none; }
+  input, textarea, select, [contenteditable], a[href], .num, output, code, .selectable { -webkit-user-select: text; user-select: text; }
+  /* iOS zooms the page when a focused field is < 16px */
+  input, select, textarea { font-size: 16px; }
+  * { scrollbar-width: none; }
+  ::-webkit-scrollbar { display: none; }
+}
+/* Spring press feedback for anything tappable (Tailwind active:scale-* utilities still win) */
+@layer base {
+  :where(button, [role='tab'], [role='button'], summary, .press) { transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+  :where(button, [role='tab'], [role='button'], summary, .press):where(:not(:disabled)):active { scale: 0.97; transition-duration: 90ms; }
+}
+
+/* View transitions (router): shared chrome stays put, page content fades and nudges in the direction of travel */
+.vt-header { view-transition-name: rc-header; }
+.vt-tabbar { view-transition-name: rc-tabbar; }
+@keyframes rc-vt-fwd { from { opacity: 0; transform: translateX(18px) } to { opacity: 1; transform: none } }
+@keyframes rc-vt-back { from { opacity: 0; transform: translateX(-18px) } to { opacity: 1; transform: none } }
+@keyframes rc-vt-out { to { opacity: 0 } }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: 120ms ease-in both rc-vt-out; }
+  ::view-transition-new(root) { animation: 280ms var(--ease) both rc-vt-fwd; }
+  :root:active-view-transition-type(rc-back)::view-transition-new(root) { animation-name: rc-vt-back; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+/* Pull-to-refresh indicator */
+.ptr { position: fixed; left: 50%; z-index: 25; display: grid; place-items: center; width: 36px; height: 36px; margin-left: -18px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-2); color: var(--primary); pointer-events: none; }
+.tab[aria-current='page'] svg path { fill: currentColor; fill-opacity: 0.2; }
+.tab svg { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tab[aria-current='page'] svg { transform: translateY(-1px) scale(1.08); }
+.tab:active { scale: 0.94; }
+:root {
+  --spring-pop: linear(0, 0.108, 0.335, 0.576, 0.778, 0.921, 1.008, 1.049, 1.06, 1.054, 1.04, 1.026, 1.014, 1.005, 1, 0.997, 0.996, 0.997, 1);
+  --spring-pop-d: 485ms;
+  --spring-odo: linear(0, 0.071, 0.216, 0.375, 0.519, 0.639, 0.734, 0.807, 0.862, 0.902, 0.931, 0.952, 0.966, 0.977, 0.984, 0.989, 0.992, 0.995, 0.996, 1);
+  --spring-odo-d: 530ms;
+  --spring-bar: linear(0, 0.09, 0.271, 0.461, 0.625, 0.752, 0.844, 0.907, 0.947, 0.973, 0.987, 0.995, 1);
+  --spring-bar-d: 330ms;
+  --spring-fill: linear(0, 0.025, 0.085, 0.164, 0.251, 0.339, 0.423, 0.502, 0.573, 0.637, 0.693, 0.742, 0.784, 0.819, 0.85, 0.875, 0.897, 0.915, 0.93, 0.942, 0.953, 0.961, 0.968, 0.974, 0.979, 0.983, 0.986, 0.989, 0.991, 0.993, 0.994, 0.995, 0.996, 0.997, 1);
+  --spring-fill-d: 915ms;
+  --spring-badge: linear(0, 0.091, 0.297, 0.534, 0.749, 0.917, 1.028, 1.088, 1.108, 1.102, 1.081, 1.055, 1.031, 1.012, 0.999, 0.991, 0.988, 0.989, 0.991, 0.993, 0.996, 1);
+  --spring-badge-d: 570ms;
+  --spring-rank: linear(0, 0.084, 0.277, 0.505, 0.721, 0.895, 1.017, 1.088, 1.118, 1.118, 1.099, 1.073, 1.045, 1.022, 1.004, 0.993, 0.987, 0.985, 0.987, 0.99, 0.993, 0.996, 1);
+  --spring-rank-d: 610ms;
+  --spring-press: linear(0, 0.147, 0.437, 0.716, 0.918, 1.032, 1.076, 1.077, 1.057, 1.033, 1.013, 1.001, 0.995, 0.994, 0.995, 0.996, 1);
+  --spring-press-d: 445ms;
+}
+/* CSS springs (linear() easing generated from the old motion spring params) replace the motion library in the buyer graph */
+@keyframes rc-pop-in { from { opacity: 0; transform: scale(0.9) } to { opacity: 1; transform: none } }
+@keyframes rc-badge-in { from { opacity: 0; transform: scale(0.7) } to { opacity: 1; transform: none } }
+@keyframes rc-rise-in { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes rc-rank-in { from { opacity: var(--from-o, 0); transform: translateY(var(--from-y, 0)) } to { opacity: 1; transform: none } }
+@keyframes rc-bar-in { from { opacity: 0; transform: translateY(80px) } to { opacity: 1; transform: none } }
+@keyframes rc-bar-out { from { opacity: 1; transform: none } to { opacity: 0; transform: translateY(80px) } }
+.a-pop { animation: rc-pop-in var(--spring-pop-d) var(--spring-pop) both; }
+.a-badge { animation: rc-badge-in var(--spring-badge-d) var(--spring-badge) both; }
+.a-tick { animation: rc-rise-in 200ms ease-out both; }
+.a-rank { animation: rc-rank-in var(--spring-rank-d) var(--spring-rank) both; }
+.a-bar[data-state='open'] { animation: rc-bar-in var(--spring-bar-d) var(--spring-bar) both; }
+.a-bar[data-state='closed'] { animation: rc-bar-out 180ms ease-in both; }
+.a-fill { transition: width var(--spring-fill-d) var(--spring-fill); }
+.a-odo { transition: transform var(--spring-odo-d) var(--spring-odo); }
+
+/* ---- Ramadan night redesign ---- */
+.app-bg { isolation: isolate; }
+.app-bg::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--wallpaper) center / cover no-repeat; }
+.hero-card { background: #0b3b34 url('/images/hero-night.jpg') 50% 30% / cover no-repeat; box-shadow: 0 14px 34px oklch(0.25 0.06 175 / 0.28); }
+.hero-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, oklch(0.15 0.04 175 / 0.7) 0%, oklch(0.15 0.04 175 / 0.2) 45%, transparent 70%), linear-gradient(to right, oklch(0.15 0.04 175 / 0.45) 0%, transparent 65%); }
+.skyline-fade { position: absolute; inset: 0; z-index: -1; background: url('/images/skyline.svg') center bottom / cover no-repeat; opacity: 0.1; pointer-events: none; }
+details[open] > summary .chev { transform: none; }

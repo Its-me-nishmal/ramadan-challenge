@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ml">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ramadan" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="description" content="Ramadan Challenge - dates packs through your mahal / റമദാൻ ചലഞ്ച്" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+    <title>Ramadan Challenge · റമദാൻ ചലഞ്ച്</title>
+    <style>
+      html { background: #fff; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme='light']) { background: #000; } }
+      html[data-theme='dark'] { background: #000; }
+      body { margin: 0; }
+      #splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fff; transition: opacity 220ms ease-out; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme='light']) #splash { background: #000; } }
+      html[data-theme='dark'] #splash { background: #000; }
+      #splash.out { opacity: 0; pointer-events: none; }
+      #splash svg { width: 72px; height: 72px; animation: rc-splash 1.4s ease-in-out infinite alternate; }
+      @keyframes rc-splash { from { transform: scale(0.96); opacity: 0.85 } to { transform: scale(1); opacity: 1 } }
+      @media (prefers-reduced-motion: reduce) { #splash svg { animation: none; } #splash { transition: none; } }
+    </style>
+    <script>
+      try {
+        var t = localStorage.getItem('rc.theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+          var ms = document.querySelectorAll('meta[name=theme-color]');
+          for (var i = 0; i < ms.length; i++) ms[i].setAttribute('content', t === 'dark' ? '#000000' : '#ffffff');
+        }
+        var l = localStorage.getItem('rc.lang');
+        if (l === 'en' || l === 'ml') document.documentElement.lang = l;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="32" fill="#0a8f62" /><g transform="translate(14 14) scale(1.5)" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.5A8 8 0 019.5 4.5 8 8 0 1019.5 14.5zM18.2 3.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z" /></g></svg>
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

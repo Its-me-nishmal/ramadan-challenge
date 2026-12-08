@@ -1,0 +1,48 @@
+import { Link, Outlet, useRouterState } from '@tanstack/react-router'
+import { Icon, Toaster, Button, toast } from '@/ui'
+import { useI18n } from '@/lib/i18n'
+import { useTheme } from '@/lib/theme'
+import { InstallButton, InstallGate, OfflineBanner } from '@/features/pwa/pwa'
+import { hideSplash, useStandalone } from '@/lib/native'
+import { useEffect } from 'react'
+
+const STAFF = /^\/(volunteer|admin|super)(\/|$)/
+
+export function Root() {
+  const { t, lang, setLang } = useI18n()
+  const { toggle } = useTheme()
+  const path = useRouterState({ select: (s) => s.location.pathname })
+  const staff = STAFF.test(path)
+  const standalone = useStandalone()
+  useEffect(() => { hideSplash() }, [])
+  useEffect(() => {
+    try { if (localStorage.getItem('rc.updated')) { localStorage.removeItem('rc.updated'); toast({ title: t('pwa.updated'), icon: 'sparkle', duration: 2000 }) } } catch { /* ignore */ }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const w = staff ? 'max-w-2xl' : 'max-w-[30rem]'
+  return (
+    <div className="bg-grain app-bg flex min-h-dvh flex-col">
+      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:p-3">Skip to content</a>
+      <OfflineBanner />
+      {!staff && <InstallGate />}
+      <header className="no-print vt-header sticky top-0 z-20 pt-[env(safe-area-inset-top)] select-none">
+        <div className={`mx-auto flex h-14 ${w} items-center justify-between gap-2 px-4`}>
+          <Link to="/" className="flex min-h-12 items-center gap-2.5 text-lg font-bold tracking-tight text-fg"><Icon name="crescent" size={30} className="text-primary" strokeWidth={2} /><span>{t('app.name')}</span></Link>
+          <div className="-mr-2 flex items-center">
+            <Button variant="ghost" className="gap-1 px-3 text-base font-bold text-fg" onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')} aria-label={`${t('lang.label')}: ${lang === 'ml' ? 'English' : 'മലയാളം'}`}>{lang.toUpperCase()}<Icon name="chevron" size={18} /></Button>
+            <Button variant="ghost" size="icon" className="text-fg" onClick={toggle} aria-label={t('theme.toggle')}><Icon name="sun" size={26} className="hidden [:root[data-theme=dark]_&]:block" /><Icon name="moon" size={26} className="[:root[data-theme=dark]_&]:hidden" /></Button>
+          </div>
+        </div>
+      </header>
+      <main id="main" className={`mx-auto w-full ${w} flex-1 px-4 pb-8 pt-1`}><Outlet /></main>
+      {!staff && !standalone && (
+        <footer className="no-print pb-28 pt-2 text-center text-xs text-muted">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Link to="/legal/$doc" params={{ doc: 'refund' }} className="inline-flex min-h-11 items-center px-3 underline-offset-2 hover:underline">{t('legal.refund')}</Link>
+            <InstallButton />
+          </div>
+        </footer>
+      )}
+      <Toaster closeLabel={t('common.close')} />
+    </div>
+  )
+}
