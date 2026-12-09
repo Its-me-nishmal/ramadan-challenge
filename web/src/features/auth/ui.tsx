@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import { Button, Card, Field, Icon, Input, Skeleton, cn } from '@/ui'
 import { useI18n } from '@/lib/i18n'
@@ -62,13 +62,14 @@ export function StaffShell({ title, mode, tabs, current = '', go, wide, children
     const id = requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)))
     return () => cancelAnimationFrame(id)
   }, [base, current])
-  const activeIdx = Math.max(0, tabs?.findIndex((tb) => tb.seg === current) ?? 0)
-  const iconBtn = '!min-h-10 !min-w-10 !rounded-full !px-0 text-muted hover:text-fg'
+  const barRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { barRef.current?.querySelector<HTMLElement>('[aria-current=page]')?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [current])
+  const iconBtn = '!min-h-11 !min-w-11 !rounded-full !px-0 text-muted hover:text-fg'
   return (
     <div className={cn('min-h-dvh', tabs && 'pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0')}>
       <StaffChrome />
       <header className="no-print vt-header sticky top-0 z-20 border-b border-border bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className={cn('mx-auto flex h-14 items-center gap-3 px-4', width)}>
+        <div className={cn('mx-auto flex h-14 items-center gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4', width)}>
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-fg" aria-hidden="true"><Icon name="moon" size={18} /></span>
           <h1 className="truncate text-base font-semibold">{title}</h1>
           {mode && <LiveDot mode={mode} />}
@@ -93,11 +94,10 @@ export function StaffShell({ title, mode, tabs, current = '', go, wide, children
       <div className={cn('mx-auto px-4 py-5', width)}>{children}</div>
       {tabs && (
         <nav aria-label={title} className="no-print vt-tabbar fixed inset-x-0 bottom-0 z-20 select-none border-t border-border bg-surface/95 pt-1 backdrop-blur sm:hidden" style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}>
-          <div className="relative mx-auto flex max-w-[30rem]">
-            <span aria-hidden="true" className="absolute -top-1 left-0 h-0.5 rounded-full px-[22%] transition-transform duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)]" style={{ width: `${100 / (tabs.length || 1)}%`, transform: `translateX(${activeIdx * 100}%)` }}><span className="block h-full rounded-full bg-primary" /></span>
+          <div ref={barRef} className="relative mx-auto flex max-w-[30rem] overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs.map((tb) => (
               <a key={tb.seg} href={link(tb)} onClick={nav(tb)} aria-current={tb.seg === current ? 'page' : undefined}
-                className={cn('tab press flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-[color,scale] duration-150', tb.seg === current ? 'text-primary' : 'text-muted')}>
+                className={cn('tab press relative flex min-h-12 min-w-[4.5rem] flex-[1_0_auto] flex-col items-center justify-center gap-0.5 whitespace-nowrap px-1.5 text-[11px] font-medium transition-[color,scale] duration-150 before:absolute before:inset-x-[22%] before:-top-1 before:h-0.5 before:rounded-full before:bg-primary before:opacity-0 before:transition-opacity', tb.seg === current ? 'text-primary before:opacity-100' : 'text-muted')}>
                 {tb.icon}{tb.label}
               </a>
             ))}
@@ -117,8 +117,8 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
     <div role="alert" className="flex flex-wrap items-center justify-center gap-3 rounded-md border border-border bg-surface p-4 text-sm">
       <Icon name="alert" size={18} className="text-danger" />
       <span className="font-medium">{forbidden ? t('st.forbidden') : t('common.error')}</span>
-      {onRetry && !forbidden && <Button variant="secondary" size="icon" className="!min-h-9 !min-w-9" onClick={onRetry} aria-label={t('common.retry')}><Icon name="refresh" size={16} /></Button>}
-      {forbidden && <Button variant="secondary" className="!min-h-9 !px-3 text-sm" onClick={() => void a.signOut()}>{t('st.sign_out')}</Button>}
+      {onRetry && !forbidden && <Button variant="secondary" size="icon" className="!min-h-11 !min-w-11" onClick={onRetry} aria-label={t('common.retry')}><Icon name="refresh" size={16} /></Button>}
+      {forbidden && <Button variant="secondary" className="!min-h-11 !px-3 text-sm" onClick={() => void a.signOut()}>{t('st.sign_out')}</Button>}
     </div>
   )
 }

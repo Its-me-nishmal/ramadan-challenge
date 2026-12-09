@@ -82,10 +82,10 @@ export function CashOrder({ v }: { v: VolunteerCtx }) {
           </div>
           <div className="flex gap-2">
             <a href={waHref} target="_blank" rel="noopener noreferrer"
-              className="inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2">
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-border bg-surface px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2">
               <Icon name="share" size={16} />{waReceiptLabel}
             </a>
-            <Button variant="secondary" className="!min-h-10 flex-1 text-sm" onClick={() => { setSaved(null); nameRef.current?.focus() }}>
+            <Button variant="secondary" className="!min-h-11 flex-1 text-sm" onClick={() => { setSaved(null); nameRef.current?.focus() }}>
               <Icon name="plus" size={16} />{addAnotherLabel}
             </Button>
           </div>
@@ -114,7 +114,7 @@ export function CashOrder({ v }: { v: VolunteerCtx }) {
           {errs.product && <p role="alert" className="text-sm text-danger">{errs.product}</p>}
           <div className="flex items-center justify-between gap-3">
             <Stepper value={qty} onChange={setQty} min={1} max={100} label={t('st.qty')} decLabel="-" incLabel="+" />
-            <output className="num text-3xl font-semibold" aria-label={t('st.amount')}>{rupees(amount)}</output>
+            <output className="num text-2xl font-semibold min-[400px]:text-3xl" aria-label={t('st.amount')}>{rupees(amount)}</output>
           </div>
           <Field label={t('st.name')} error={errs.name}>{(p) => <Input ref={nameRef} {...fp(p)} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="off" />}</Field>
           <Field label={t('st.phone')} error={errs.phone}>{(p) => <Input {...fp(p)} type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} autoComplete="off" />}</Field>

@@ -24,22 +24,22 @@ function PackRow({ p, qty, onQty }: { p: Product; qty: number; onQty: (n: number
   const max = Math.max(1, Math.min(MAX_QTY, p.stock_left))
   const name = pick(p.name_ml, p.name_en)
   return (
-    <li className={`flex min-h-[7.5rem] items-center gap-4 rounded-xl bg-surface p-4 shadow-card ring-2 transition-shadow ${qty > 0 ? 'ring-primary' : 'ring-transparent'}`}>
-      <img src={p.image_url || '/products/dates.png'} alt="" className="size-[5.5rem] shrink-0 rounded-2xl bg-surface-2 object-cover" loading="lazy" />
-      <div className="min-w-0 flex-1">
-        <h3 className="text-lg font-bold leading-snug">{name}</h3>
+    <li className={`flex flex-wrap items-center gap-x-3 gap-y-3 rounded-xl bg-surface p-3 shadow-card min-[400px]:min-h-[7.5rem] min-[400px]:flex-nowrap min-[400px]:gap-4 min-[400px]:p-4 ring-2 transition-shadow ${qty > 0 ? 'ring-primary' : 'ring-transparent'}`}>
+      <img src={p.image_url || '/products/dates.png'} alt="" className="size-[4.5rem] shrink-0 rounded-2xl bg-surface-2 object-cover min-[400px]:size-[5.5rem]" loading="lazy" />
+      <div className="min-w-0 flex-1 basis-28">
+        <h3 className="text-base font-bold leading-snug min-[400px]:text-lg">{name}</h3>
         <div className="flex flex-wrap items-center gap-2">
           <span className="num text-lg font-bold text-primary">{rupees(p.price_paise)}</span>
           {low && <span className="rounded-full bg-highlight-soft px-2 py-0.5 text-xs font-medium text-highlight">{t('camp.stock_left', { n: p.stock_left })}</span>}
         </div>
       </div>
-      {out ? <span className="text-sm text-muted">{t('camp.sold_out')}</span>
-        : qty === 0 ? <Button size="lg" className="min-w-[7.5rem] shadow-card" onClick={() => { haptic.tick(); onQty(1) }} aria-label={`${t('camp.add')}: ${name}`}><Icon name="plus" size={20} />{t('camp.add')}</Button>
+      {out ? <span className="text-sm text-muted max-[399px]:w-full max-[399px]:text-center">{t('camp.sold_out')}</span>
+        : qty === 0 ? <Button size="lg" className="min-w-[7.5rem] shadow-card max-[399px]:w-full" onClick={() => { haptic.tick(); onQty(1) }} aria-label={`${t('camp.add')}: ${name}`}><Icon name="plus" size={20} />{t('camp.add')}</Button>
         : (
-          <div role="group" aria-label={name} className="a-pop inline-flex items-center gap-1 rounded-full bg-primary-soft p-1.5">
-            <button type="button" aria-label="-" onClick={() => { haptic.tick(); onQty(qty - 1) }} className="grid size-10 place-items-center rounded-full bg-surface text-fg shadow-card transition-[scale] duration-150 active:scale-90"><Icon name="minus" size={18} /></button>
+          <div role="group" aria-label={name} className="a-pop inline-flex items-center gap-1 rounded-full bg-primary-soft p-1.5 max-[399px]:w-full max-[399px]:justify-between">
+            <button type="button" aria-label="-" onClick={() => { haptic.tick(); onQty(qty - 1) }} className="grid size-11 place-items-center rounded-full bg-surface text-fg shadow-card transition-[scale] duration-150 active:scale-90"><Icon name="minus" size={18} /></button>
             <output aria-live="polite" className="num min-w-8 text-center font-semibold">{qty}</output>
-            <button type="button" aria-label="+" disabled={qty >= max} onClick={() => { haptic.tick(); onQty(qty + 1) }} className="grid size-10 place-items-center rounded-full bg-surface text-fg shadow-card transition-[scale] duration-150 active:scale-90 disabled:opacity-35"><Icon name="plus" size={18} /></button>
+            <button type="button" aria-label="+" disabled={qty >= max} onClick={() => { haptic.tick(); onQty(qty + 1) }} className="grid size-11 place-items-center rounded-full bg-surface text-fg shadow-card transition-[scale] duration-150 active:scale-90 disabled:opacity-35"><Icon name="plus" size={18} /></button>
           </div>
         )}
     </li>
@@ -95,12 +95,12 @@ export function CampaignPage({ slug, refCode, volunteerName }: { slug: string; r
     <div className="space-y-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-2">
       <PullToRefresh onRefresh={() => qc.refetchQueries({ queryKey: ['campaign', slug] })} />
       <section aria-label={t('camp.raised')} className="hero-card relative overflow-hidden rounded-xl text-white">
-        <div className="relative z-10 flex min-h-[18.5rem] flex-col justify-end space-y-3 p-5">
+        <div className="relative z-10 flex min-h-[16rem] flex-col justify-end space-y-3 p-4 min-[400px]:min-h-[18.5rem] min-[400px]:p-5">
           <div className="absolute right-4 top-4 flex items-center gap-2">
             {volunteerName && <Badge><Icon name="users" size={12} />{volunteerName}</Badge>}
             <LiveChip mode={live.mode} pill />
           </div>
-          <p className="max-w-[16rem] text-xl font-medium leading-snug drop-shadow">{c.mahal_name}</p>
+          <p className="max-w-[16rem] text-lg font-medium leading-snug drop-shadow min-[400px]:text-xl">{c.mahal_name}</p>
           <div className="font-extrabold leading-none drop-shadow-lg" style={{ fontSize: 'var(--fs-hero)' }}><Odometer value={rupeesWhole(snap.total_paise)} prefix="₹" label={t('camp.raised')} /></div>
           <div role="progressbar" aria-label={t('camp.packs_sold')} aria-valuemin={0} aria-valuemax={snap.goal_qty} aria-valuenow={Math.min(snap.packs_sold, snap.goal_qty)} className="h-2.5 overflow-hidden rounded-full bg-white/30">
             <div className="a-fill h-full rounded-full bg-live" style={{ width: `${pct}%` }} />
@@ -118,10 +118,10 @@ export function CampaignPage({ slug, refCode, volunteerName }: { slug: string; r
 
       <Leaderboard snap={snap} />
       {c.volunteer_reg_open && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 rounded-xl bg-primary-soft p-4 ring-1 ring-border">
-          <Icon name="handheart" size={40} className="shrink-0 text-primary" strokeWidth={1.4} />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-3 rounded-xl bg-primary-soft p-3 ring-1 ring-border min-[400px]:p-4">
+          <Icon name="handheart" size={36} className="shrink-0 text-primary" strokeWidth={1.4} />
           <div className="min-w-0 flex-1">
-            <p className="text-lg font-bold leading-tight">{t('camp.vol_reg_cta')}</p>
+            <p className="text-base font-bold leading-tight min-[400px]:text-lg">{t('camp.vol_reg_cta')}</p>
             <p className="text-sm leading-snug text-muted">{t('camp.vol_reg_hint')}</p>
           </div>
           <Button className="w-full shadow-card" onClick={() => { haptic.light(); setVolOpen(true) }}>

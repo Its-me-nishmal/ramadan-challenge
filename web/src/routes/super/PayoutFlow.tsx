@@ -53,7 +53,7 @@ export function PayoutFlow() {
               </>
             ) : (
               <>
-                <p className="num text-center text-4xl font-semibold">{rupees(p.payout_paise)}</p>
+                <p className="num text-center text-3xl font-semibold min-[400px]:text-4xl">{rupees(p.payout_paise)}</p>
                 <Field label="UTR">{(f) => <Input {...fp(f)} value={utr} onChange={(e) => { setUtr(e.target.value); setConfirm(false) }} maxLength={64} className="num" autoFocus />}</Field>
                 {!confirm
                   ? <Button size="lg" className="w-full" disabled={!utr.trim()} onClick={() => setConfirm(true)}>{t('st.payout_create')}</Button>

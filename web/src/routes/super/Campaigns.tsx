@@ -61,9 +61,9 @@ export function Campaigns({ totals }: { totals: Record<string, number> }) {
                   </div>
                 </div>
                 <div className="flex shrink-0 gap-1.5">
-                  <Button variant="secondary" className="!min-h-9 !px-3 text-xs" loading={approveProd.isPending && approveProd.variables?.id === p.id}
+                  <Button variant="secondary" className="!min-h-11 !px-3 text-xs" loading={approveProd.isPending && approveProd.variables?.id === p.id}
                     onClick={() => approveProd.mutate({ id: p.id, action: 'reject' })}>{lang === 'ml' ? 'നിരസിക്കുക' : 'Reject'}</Button>
-                  <Button className="!min-h-9 !px-3 text-xs" loading={approveProd.isPending && approveProd.variables?.id === p.id}
+                  <Button className="!min-h-11 !px-3 text-xs" loading={approveProd.isPending && approveProd.variables?.id === p.id}
                     onClick={() => approveProd.mutate({ id: p.id, action: 'approve' })}>{t('st.approve')}</Button>
                 </div>
               </li>
@@ -73,7 +73,7 @@ export function Campaigns({ totals }: { totals: Record<string, number> }) {
       )}
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-muted">{t('st.campaigns')} <span className="num">{q.data?.length ?? 0}</span></h2>
-        <Button className="!min-h-10 !px-4 text-sm" onClick={() => setEdit('new')}><Icon name="plus" size={16} />{t('st.campaign_new')}</Button>
+        <Button className="!min-h-11 !px-4 text-sm" onClick={() => setEdit('new')}><Icon name="plus" size={16} />{t('st.campaign_new')}</Button>
       </div>
       {!q.data?.length ? <Empty icon="package" text={t('st.campaigns_empty')} /> : (
         <div className="overflow-x-auto rounded-md border border-border bg-surface">
@@ -98,7 +98,7 @@ export function Campaigns({ totals }: { totals: Record<string, number> }) {
                   <td className="num px-2 text-right">{totals[c.id] !== undefined ? rupees(totals[c.id]!) : '-'}</td>
                   <td className="px-2">
                     <div className="flex items-center justify-end gap-1">
-                      {c.status === 'draft' && <Button variant="secondary" className="!min-h-9 !px-3 text-xs" loading={approve.isPending && approve.variables === c.mahal_id} onClick={() => approve.mutate(c.mahal_id)}><Icon name="shield" size={14} />{t('st.approve')}</Button>}
+                      {c.status === 'draft' && <Button variant="secondary" className="!min-h-11 !px-3 text-xs" loading={approve.isPending && approve.variables === c.mahal_id} onClick={() => approve.mutate(c.mahal_id)}><Icon name="shield" size={14} />{t('st.approve')}</Button>}
                       <Menu label={t('st.more')} trigger={<Glyph name="dots" />} items={[
                         { key: 'products', label: <><Icon name="package" size={16} />{t('st.products')}</>, onSelect: () => setProd(c) },
                         { key: 'edit', label: <><Icon name="receipt" size={16} />{t('st.edit')}</>, onSelect: () => setEdit(c) },
@@ -203,7 +203,7 @@ function ProductsSheet({ c, onClose }: { c: StaffCampaign | null; onClose: () =>
                     <div className="min-w-0"><p className="truncate text-sm font-medium">{pick(p.name_ml, p.name_en)} {!p.active && <Badge tone="neutral">{t('st.inactive')}</Badge>}</p>
                       <p className="num text-xs text-muted">{p.sku} · {rupees(p.price_paise)} · {p.stock_limit}</p></div>
                   </div>
-                  <Button variant="secondary" className="!min-h-9 !px-3 text-sm" onClick={() => setEditing(p)}>{t('st.edit')}</Button>
+                  <Button variant="secondary" className="!min-h-11 !px-3 text-sm" onClick={() => setEditing(p)}>{t('st.edit')}</Button>
                 </li>
               ))}
             </ul>

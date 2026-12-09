@@ -30,7 +30,7 @@ export function Packs({ campaignId }: { campaignId: string }) {
           <h2 className="text-sm font-semibold text-muted">{ml ? 'പാക്കുകളും വിലയും' : 'Packs & Pricing'}</h2>
           <p className="text-xs text-muted">{ml ? 'പുതിയ പാക്കും വില മാറ്റവും സൂപ്പർ അഡ്മിൻ അംഗീകരിച്ച ശേഷം ലൈവാകും' : 'New packs & price changes go live after Super Admin approval'}</p>
         </div>
-        <Button className="shrink-0 !min-h-10 !px-3.5 text-sm" onClick={() => setModal('new')}>
+        <Button className="shrink-0 !min-h-11 !px-3.5 text-sm" onClick={() => setModal('new')}>
           <Icon name="plus" size={16} />{ml ? 'പുതിയ പാക്ക്' : 'Add Pack'}
         </Button>
       </div>
@@ -54,7 +54,7 @@ export function Packs({ campaignId }: { campaignId: string }) {
                   </p>
                 </div>
               </div>
-              <Button variant="secondary" className="shrink-0 !min-h-10 !px-3 text-xs" onClick={() => setModal(p)}>
+              <Button variant="secondary" className="shrink-0 !min-h-11 !px-3 text-xs" onClick={() => setModal(p)}>
                 {t('st.edit')}
               </Button>
             </li>

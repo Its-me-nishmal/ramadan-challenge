@@ -47,7 +47,7 @@ export function Menu({ label, trigger, items, align = 'right', className }: { la
   return (
     <div ref={root} className={cn('relative', className)}>
       <button ref={btn} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen((o) => !o)}
-        className="grid min-h-10 min-w-10 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg">{trigger}</button>
+        className="grid min-h-11 min-w-11 place-items-center rounded-full text-muted transition-colors hover:bg-surface-2 hover:text-fg">{trigger}</button>
       {open && pos && createPortal(
         <div ref={menuRef} id={id} role="menu" aria-label={label} style={{ top: pos.top, left: pos.left, right: pos.right }}
           className="fixed z-50 min-w-44 rounded-md border border-border bg-surface p-1 shadow-pop">

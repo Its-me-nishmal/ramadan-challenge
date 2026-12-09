@@ -45,6 +45,11 @@
   --shadow-pop: var(--shadow-2);
 }
 
+/* Fluid root size: every rem-based size (type, padding, buttons, icons) scales with the phone's width.
+   320px (iPhone SE 1 / small Android) = 92%, 390px (iPhone 12-15) and wider = 100%. Respects the user's own browser font setting. */
+html { font-size: clamp(0.92rem, calc(0.92rem + (100vw - 320px) * 0.01829), 1rem); }
+/* Long Malayalam words and codes must wrap instead of pushing the page sideways */
+h1, h2, h3, h4, p, li, label, summary, td, th, dd, dt { overflow-wrap: anywhere; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; -webkit-tap-highlight-color: transparent; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 body {
   background: var(--bg);

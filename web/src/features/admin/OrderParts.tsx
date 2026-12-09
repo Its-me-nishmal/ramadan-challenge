@@ -47,7 +47,7 @@ export function OrderRow({ o, products, flash, onOpen, onAct, busy }: { o: Staff
           <span className="num text-right text-xs text-muted">{when}</span>
         </span>
       </button>
-      {a && <Button onClick={() => onAct(o)} disabled={busy} className="!min-h-10 shrink-0 !px-4 text-sm">{t(a.labelKey)}</Button>}
+      {a && <Button onClick={() => onAct(o)} disabled={busy} className="!min-h-11 shrink-0 !px-4 text-sm">{t(a.labelKey)}</Button>}
       <Menu label={t('st.more')} trigger={<Glyph name="dots" />} items={[
         { key: 'open', label: <><Icon name="receipt" size={16} />{t('st.order_detail')}</>, onSelect: onOpen },
         ...(o.buyer.phone ? [{ key: 'call', label: <><Glyph name="phone" size={16} />{t('st.call_buyer')}</>, href: `tel:${o.buyer.phone}` }] : []),

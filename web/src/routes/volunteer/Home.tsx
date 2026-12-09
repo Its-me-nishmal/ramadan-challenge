@@ -115,11 +115,11 @@ export function Home({ v, go }: { v: VolunteerCtx; go: (to: string) => void }) {
         </div>
         <div className="flex gap-2">
           <a href={waHref} target="_blank" rel="noopener noreferrer"
-            className="inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2">
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-md border border-border bg-surface px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2">
             <Icon name="share" size={16} />{waLabel}
           </a>
           {canShare && (
-            <Button variant="secondary" className="!min-h-10 flex-1 text-sm" onClick={() => void shareLink()}>
+            <Button variant="secondary" className="!min-h-11 flex-1 text-sm" onClick={() => void shareLink()}>
               <Icon name="share" size={16} />{t('common.share')}
             </Button>
           )}
@@ -138,7 +138,7 @@ export function Home({ v, go }: { v: VolunteerCtx; go: (to: string) => void }) {
 
       <Sheet open={showQr} onOpenChange={setShowQr} title="QR" closeLabel={t('common.close')}>
         <div className="safe-b flex flex-col items-center gap-4 pb-4">
-          {qr ? <img src={qr} alt={t('st.vol_qr_alt')} width={240} height={240} className="rounded-md border border-border" /> : <Skeleton className="size-60" />}
+          {qr ? <img src={qr} alt={t('st.vol_qr_alt')} width={240} height={240} className="h-auto max-w-full rounded-md border border-border" /> : <Skeleton className="size-60" />}
           <div className="w-full text-center">
             <p className="text-sm font-semibold">{vol.name}</p>
             <p className="num mt-0.5 truncate text-xs text-muted" dir="ltr">{link.replace(/^https?:\/\//, '')}</p>

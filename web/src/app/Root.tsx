@@ -25,10 +25,10 @@ export function Root() {
       <OfflineBanner />
       {!staff && <InstallGate />}
       <header className="no-print vt-header sticky top-0 z-20 pt-[env(safe-area-inset-top)] select-none">
-        <div className={`mx-auto flex h-14 ${w} items-center justify-between gap-2 px-4`}>
-          <Link to="/" className="flex min-h-12 items-center gap-2.5 text-lg font-bold tracking-tight text-fg"><Icon name="crescent" size={30} className="text-primary" strokeWidth={2} /><span>{t('app.name')}</span></Link>
-          <div className="-mr-2 flex items-center">
-            <Button variant="ghost" className="gap-1 px-3 text-base font-bold text-fg" onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')} aria-label={`${t('lang.label')}: ${lang === 'ml' ? 'English' : 'മലയാളം'}`}>{lang.toUpperCase()}<Icon name="chevron" size={18} /></Button>
+        <div className={`mx-auto flex h-14 ${w} items-center justify-between gap-1 px-3 min-[360px]:px-4`}>
+          <Link to="/" className="flex min-h-12 min-w-0 items-center gap-2 text-[1.0625rem] font-bold tracking-tight text-fg min-[360px]:gap-2.5 min-[360px]:text-lg"><Icon name="crescent" size={28} className="shrink-0 text-primary" strokeWidth={2} /><span className="truncate whitespace-nowrap">{t('app.name')}</span></Link>
+          <div className="-mr-2 flex shrink-0 items-center">
+            <Button variant="ghost" className="gap-0.5 px-2.5 text-base font-bold text-fg min-[360px]:gap-1 min-[360px]:px-3" onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')} aria-label={`${t('lang.label')}: ${lang === 'ml' ? 'English' : 'മലയാളം'}`}>{lang.toUpperCase()}<Icon name="chevron" size={18} /></Button>
             <Button variant="ghost" size="icon" className="text-fg" onClick={toggle} aria-label={t('theme.toggle')}><Icon name="sun" size={26} className="hidden [:root[data-theme=dark]_&]:block" /><Icon name="moon" size={26} className="[:root[data-theme=dark]_&]:hidden" /></Button>
           </div>
         </div>

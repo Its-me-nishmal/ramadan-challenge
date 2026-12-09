@@ -37,7 +37,7 @@ function App() {
     : (
       <div className="space-y-4">
         {list.length > 1 && (
-          <Select aria-label={t('st.campaign')} className="no-print !min-h-10 text-sm sm:max-w-xs" value={current?.id ?? ''} onChange={(e) => setCid(e.target.value)}>
+          <Select aria-label={t('st.campaign')} className="no-print !min-h-11 text-sm sm:max-w-xs" value={current?.id ?? ''} onChange={(e) => setCid(e.target.value)}>
             {list.map((c) => <option key={c.id} value={c.id}>{pick(c.title_ml, c.title_en)}</option>)}
           </Select>
         )}

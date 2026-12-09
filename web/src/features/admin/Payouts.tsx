@@ -20,7 +20,7 @@ export function Payouts({ titles }: { titles: Record<string, string> }) {
             <p className="num truncate text-xs text-muted">{p.utr} · {new Date(p.paid_at).toLocaleDateString()} · {t('st.payout_orders', { n: p.order_ids.length })}</p>
           </div>
           <span className="num text-lg font-semibold">{rupees(p.payout_paise)}</span>
-          <Button variant="ghost" size="icon" className="!min-h-10 !min-w-10" aria-label={t('st.statement')} title={t('st.statement')}
+          <Button variant="ghost" size="icon" className="!min-h-11 !min-w-11" aria-label={t('st.statement')} title={t('st.statement')}
             onClick={() => void authed.admin.openStatement(p.id).catch(() => toast({ title: t('st.statement_failed'), tone: 'danger', icon: 'alert' }))}><Icon name="download" size={18} /></Button>
         </li>
       ))}

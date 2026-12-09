@@ -60,10 +60,10 @@ export function Pickup({ campaignId, title, board, products }: { campaignId: str
       <div className="no-print flex items-center justify-between gap-2">
         <p className="text-sm text-muted"><span className="num text-2xl font-semibold text-fg">{total}</span> {t('common.packs')}</p>
         <div className="flex items-center gap-2">
-          <Button variant="secondary" className="!min-h-10 !px-3 text-sm" disabled={orders.length === 0} onClick={exportCsv}>
+          <Button variant="secondary" className="!min-h-11 !px-3 text-sm" disabled={orders.length === 0} onClick={exportCsv}>
             <Icon name="download" size={16} />{csvLabel}
           </Button>
-          <Button variant="secondary" size="icon" className="!min-h-10 !min-w-10" onClick={() => window.print()} aria-label={t('st.print')} title={t('st.print')}>
+          <Button variant="secondary" size="icon" className="!min-h-11 !min-w-11" onClick={() => window.print()} aria-label={t('st.print')} title={t('st.print')}>
             <PrintIcon />
           </Button>
         </div>
@@ -80,7 +80,7 @@ export function Pickup({ campaignId, title, board, products }: { campaignId: str
                     <td className="px-4 py-2.5"><div className="font-medium">{o.buyer.name}</div><div className="num text-xs text-muted">{o.buyer.phone}</div></td>
                     <td className="py-2.5">{products[o.product_id] ?? ''} ×{o.qty}<div className="text-xs text-muted">{t(`st.s_${o.status}` as 'st.s_paid')}</div></td>
                     <td className="num hidden text-right sm:table-cell">{rupees(o.amount_paise)}</td>
-                    <td className="no-print py-1.5 pr-3 text-right">{o.status === 'ready' && <Button variant="secondary" className="!min-h-10 !px-3 text-sm" disabled={board.acting} onClick={() => board.act(o)}>{t('st.act_collect')}</Button>}</td>
+                    <td className="no-print py-1.5 pr-3 text-right">{o.status === 'ready' && <Button variant="secondary" className="!min-h-11 !px-3 text-sm" disabled={board.acting} onClick={() => board.act(o)}>{t('st.act_collect')}</Button>}</td>
                     <td className="hidden w-12 print:table-cell"><span className="inline-block size-5 border border-black" /></td>
                   </tr>
                 ))}

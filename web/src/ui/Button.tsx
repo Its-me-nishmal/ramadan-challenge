@@ -11,8 +11,8 @@ const V: Record<ButtonVariant, string> = {
   danger: 'bg-danger text-primary-fg hover:brightness-110',
 }
 const S: Record<ButtonSize, string> = {
-  md: 'min-h-12 px-5 text-[0.9375rem]',
-  lg: 'min-h-14 px-7 text-base',
+  md: 'min-h-12 px-4 text-[0.9375rem] min-[400px]:px-5',
+  lg: 'min-h-12 px-5 text-[0.9375rem] min-[400px]:min-h-14 min-[400px]:px-7 min-[400px]:text-base',
   icon: 'min-h-12 min-w-12 p-0',
 }
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> { variant?: ButtonVariant; size?: ButtonSize; loading?: boolean }

@@ -32,25 +32,25 @@ export default function Home() {
     if (slug) void navigate({ to: '/c/$slug', params: { slug } })
   }
   return (
-    <div className="space-y-12 pt-2 sm:space-y-16">
+    <div className="space-y-9 pt-2 min-[400px]:space-y-12 sm:space-y-16">
       <section className="hero-card relative overflow-hidden rounded-xl text-white">
-        <div className="relative z-10 grid gap-8 p-6 sm:min-h-[30rem] sm:p-10 grid-cols-1 md:grid-cols-[1.2fr_1fr] md:items-end">
-          <div className="flex min-w-0 flex-col justify-end gap-4 pt-28 sm:pt-40">
+        <div className="relative z-10 grid gap-8 p-4 min-[360px]:p-6 sm:min-h-[30rem] sm:p-10 grid-cols-1 md:grid-cols-[1.2fr_1fr] md:items-end">
+          <div className="flex min-w-0 flex-col justify-end gap-4 pt-20 min-[360px]:pt-28 sm:pt-40">
             <span className="inline-flex w-fit items-center gap-2 rounded-full bg-black/35 px-3 py-1.5 text-sm font-semibold backdrop-blur-md">
               <Icon name="crescent" size={18} />{t('land.badge')}
             </span>
-            <h1 className="text-4xl font-extrabold leading-[1.1] drop-shadow-lg sm:text-5xl">{t('land.title')}</h1>
-            <p className="max-w-md text-base text-white/85 sm:text-lg">{t('land.sub')}</p>
+            <h1 className="text-[1.75rem] font-extrabold leading-[1.15] drop-shadow-lg min-[400px]:text-4xl sm:text-5xl">{t('land.title')}</h1>
+            <p className="max-w-md text-[0.9375rem] text-white/85 min-[400px]:text-base sm:text-lg">{t('land.sub')}</p>
           </div>
           <form onSubmit={go} className="min-w-0 rounded-lg bg-black/40 p-4 backdrop-blur-md">
             <label htmlFor="code" className="mb-2 block text-sm font-bold">{t('land.code_label')}</label>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 min-[400px]:flex-row">
               <input
                 id="code" value={code} onChange={(e) => setCode(e.target.value)} placeholder={t('land.code_ph')}
                 autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 className="min-h-14 min-w-0 flex-1 rounded-2xl border border-white/20 bg-white/95 px-4 text-base text-neutral-900 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               />
-              <Button type="submit" size="lg" className="shrink-0">{t('land.code_go')}</Button>
+              <Button type="submit" size="lg" className="shrink-0 max-[399px]:w-full">{t('land.code_go')}</Button>
             </div>
             <p className="mt-2 text-xs text-white/75">{t('land.code_hint')}</p>
           </form>
@@ -58,7 +58,7 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="how">
-        <h2 id="how" className="mb-5 text-2xl font-extrabold text-fg sm:text-3xl">{t('land.how_title')}</h2>
+        <h2 id="how" className="mb-5 text-xl font-extrabold text-fg min-[400px]:text-2xl sm:text-3xl">{t('land.how_title')}</h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {STEPS.map((s, i) => (
             <li key={s.t} className="relative rounded-xl border border-border bg-surface p-5 shadow-card">
@@ -72,10 +72,10 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="feat">
-        <h2 id="feat" className="mb-5 text-2xl font-extrabold text-fg sm:text-3xl">{t('land.f_title')}</h2>
+        <h2 id="feat" className="mb-5 text-xl font-extrabold text-fg min-[400px]:text-2xl sm:text-3xl">{t('land.f_title')}</h2>
         <ul className="grid gap-4 sm:grid-cols-2">
           {FEATURES.map((f) => (
-            <li key={f.t} className="flex gap-4 rounded-xl border border-border bg-surface p-5 shadow-card">
+            <li key={f.t} className="flex gap-3 rounded-xl border border-border bg-surface p-4 shadow-card min-[400px]:gap-4 min-[400px]:p-5">
               <span className="grid size-12 shrink-0 place-items-center rounded-full bg-gold/15 text-gold"><Icon name={f.icon} size={24} /></span>
               <div>
                 <h3 className="text-lg font-bold text-fg">{t(f.t as Key)}</h3>
@@ -87,15 +87,15 @@ export default function Home() {
       </section>
 
       <section aria-labelledby="join">
-        <h2 id="join" className="mb-5 text-2xl font-extrabold text-fg sm:text-3xl">{t('land.join_title')}</h2>
+        <h2 id="join" className="mb-5 text-xl font-extrabold text-fg min-[400px]:text-2xl sm:text-3xl">{t('land.join_title')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="flex flex-col gap-3 rounded-xl bg-primary p-6 text-white shadow-card">
+          <div className="flex flex-col gap-3 rounded-xl bg-primary p-5 text-white min-[400px]:p-6 shadow-card">
             <Icon name="handheart" size={32} />
             <h3 className="text-xl font-bold">{t('land.vol_t')}</h3>
             <p className="flex-1 text-white/85">{t('land.vol_d')}</p>
             <a href="/volunteer" className="block"><Button variant="secondary" size="lg" className="w-full">{t('land.vol_cta')}</Button></a>
           </div>
-          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-6 shadow-card">
+          <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface p-5 shadow-card min-[400px]:p-6">
             <Icon name="users" size={32} className="text-primary" />
             <h3 className="text-xl font-bold text-fg">{t('land.adm_t')}</h3>
             <p className="flex-1 text-muted">{t('land.adm_d')}</p>

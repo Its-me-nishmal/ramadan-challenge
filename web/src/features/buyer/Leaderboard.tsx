@@ -65,7 +65,7 @@ export function Leaderboard({ snap }: { snap: CampaignSnapshot }) {
   if (b?.enabled === false || (!volOk && !buyOk)) return null
   return (
     <details className="group rounded-xl bg-surface shadow-card">
-      <summary className="flex min-h-16 cursor-pointer items-center gap-4 px-5 text-lg font-bold">
+      <summary className="flex min-h-14 cursor-pointer items-center gap-3 px-4 text-base font-bold min-[400px]:min-h-16 min-[400px]:gap-4 min-[400px]:px-5 min-[400px]:text-lg">
         <Icon name="trophy" size={28} className="text-gold" strokeWidth={1.6} /><span className="flex-1">{t('camp.leaderboard')}</span><Icon name="chevronr" size={22} className="chev text-muted transition-transform group-open:rotate-90" />
       </summary>
       <div className="space-y-3 px-4 pb-4">

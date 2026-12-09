@@ -40,8 +40,8 @@ export function Ticker({ recent }: { recent: Sale[] }) {
   const unit = s.qty === 1 ? t('common.pack') : t('common.packs')
   return (
     <div className="flex justify-center">
-      <div className="relative flex h-12 max-w-full items-center overflow-hidden rounded-full bg-surface px-5 text-[0.9375rem] shadow-card" role="status">
-          <span key={`${s.at}-${s.first_name ?? ''}-${s.qty}`} className="a-tick flex min-w-0 items-center gap-3">
+      <div className="relative flex h-11 max-w-full items-center overflow-hidden rounded-full bg-surface px-4 text-sm shadow-card min-[400px]:h-12 min-[400px]:px-5 min-[400px]:text-[0.9375rem]" role="status">
+          <span key={`${s.at}-${s.first_name ?? ''}-${s.qty}`} className="a-tick flex min-w-0 items-center gap-2 min-[400px]:gap-3">
             <Icon name="gift" size={22} className="shrink-0 text-primary" />
             <span className="truncate font-semibold">{t('camp.just_bought', { who, qty: s.qty, unit })}</span>
             <span className="h-5 w-px shrink-0 bg-border" aria-hidden="true" />
