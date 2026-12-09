@@ -131,12 +131,12 @@ func parseDay(s string, endOfDay bool) (time.Time, bool, error) {
 // superCollections: money received per mahal / campaign, with the transaction list.
 // Query: mahal_id, campaign_id, channel (online|cash), method, from, to (YYYY-MM-DD, UTC), format=csv.
 func (s *Server) superCollections(w http.ResponseWriter, r *http.Request) {
-	s.collections(w, r, r.URL.Query().Get("mahal_id"))
+	s.collections(w, r, r.URL.Query().Get("mahal_id"), false)
 }
 
 // adminCollections is the same view locked to the signed-in admin's own mahal.
 func (s *Server) adminCollections(w http.ResponseWriter, r *http.Request) {
-	s.collections(w, r, auth.ActorFrom(r.Context()).MahalID)
+	s.collections(w, r, auth.ActorFrom(r.Context()).MahalID, true)
 }
 
 // methodMatches: "upi" matches every upi_* method; otherwise exact.
@@ -144,7 +144,9 @@ func methodMatches(want, got string) bool {
 	return want == "" || want == got || want == "upi" && strings.HasPrefix(got, "upi")
 }
 
-func (s *Server) collections(w http.ResponseWriter, r *http.Request, mahalID string) {
+// collections builds the view. maskPayer hides all but the first two characters of the payer UPI ID
+// (mahal admins); super admins get it in full.
+func (s *Server) collections(w http.ResponseWriter, r *http.Request, mahalID string, maskPayer bool) {
 	q := r.URL.Query()
 	if mahalID == "" && s.Auth != nil && auth.ActorFrom(r.Context()).Role == ports.RoleMahalAdmin {
 		s.fail(w, r, ports.ErrForbidden) // never fall back to "all mahals" for a mahal admin
@@ -211,6 +213,9 @@ func (s *Server) collections(w http.ResponseWriter, r *http.Request, mahalID str
 				if d := p.Detail; d != nil {
 					om = d.Method
 					row.Mode, row.BankCode, row.Source, row.BankRef, row.PayerVPA, row.PaidAt = d.Mode, d.BankCode, d.Source, d.BankRef, d.PayerVPA, d.PaidAt
+					if maskPayer {
+						row.PayerVPA = payments.MaskVPA(d.PayerVPA)
+					}
 				}
 			}
 		}

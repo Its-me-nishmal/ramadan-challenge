@@ -303,7 +303,7 @@ func TestDetailsFromForm(t *testing.T) {
 	if d.Method != "upi_qr" || d.Mode != "UPI" || d.BankCode != "INTENT" || d.Source != "QR" || d.BankRef != "670912708363" {
 		t.Fatalf("%+v", d)
 	}
-	if d.PayerVPA != "de***@okicici" || d.UnmappedState != "captured" || d.ErrorMessage != "" {
+	if d.PayerVPA != "dev.nishmal-1@okicici" || d.UnmappedState != "captured" || d.ErrorMessage != "" {
 		t.Fatalf("%+v", d)
 	}
 	if got := d.PaidAt.UTC().Format("2006-01-02 15:04:05"); got != "2026-12-09 06:09:47" {
@@ -318,7 +318,7 @@ func TestDetailsFromForm(t *testing.T) {
 	if m := DetailsFromForm(map[string]string{"mode": "CC", "card_no": "512345XXXXXX2346"}); m.Method != "card" || m.CardMask != "512345XXXXXX2346" {
 		t.Fatalf("%+v", m)
 	}
-	if MaskVPA("nope") != "" || MaskVPA("a@b") != "a***@b" {
+	if MaskVPA("dev.nishmal-1@okicici") != "de***@okicici" || MaskVPA("nope") != "" || MaskVPA("a@b") != "a***@b" {
 		t.Fatal("mask")
 	}
 }

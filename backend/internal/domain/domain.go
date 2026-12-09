@@ -179,7 +179,7 @@ type Payment struct {
 	AmountPaise Paise           `json:"amount_paise" bson:"amount_paise"`
 	Status      PaymentStatus   `json:"status" bson:"status"`
 	EventsSeen  []string        `json:"-" bson:"events_seen"`
-	Detail      *PaymentDetails `json:"detail,omitempty" bson:"detail,omitempty"`
+	Detail      *PaymentDetails `json:"-" bson:"detail,omitempty"` // never serialised by accident; exposed only via collections
 	CreatedAt   time.Time       `json:"created_at" bson:"created_at"`
 	UpdatedAt   time.Time       `json:"updated_at" bson:"updated_at"`
 }
@@ -267,8 +267,9 @@ type Event struct {
 	Data json.RawMessage `json:"data"`
 }
 
-// PaymentDetails is what the gateway told us about HOW a payment was made. No full card numbers
-// or full UPI handles are kept: the payer VPA is masked and card numbers arrive already masked.
+// PaymentDetails is what the gateway told us about HOW a payment was made. The payer UPI ID is
+// stored in full (super admin may see it); mahal-admin responses must mask it (payments.MaskVPA).
+// Card numbers are never available in full: PayU sends them already masked.
 type PaymentDetails struct {
 	Method        string    `json:"method" bson:"method"`                                     // upi_qr | upi_intent | upi_collect | upi | card | netbanking | wallet | emi | other
 	Mode          string    `json:"mode,omitempty" bson:"mode,omitempty"`                     // PayU "mode": UPI, CC, DC, NB, ...
@@ -276,7 +277,7 @@ type PaymentDetails struct {
 	PGType        string    `json:"pg_type,omitempty" bson:"pg_type,omitempty"`               // PayU "PG_TYPE": UPI-PG, CC-PG, ...
 	Source        string    `json:"source,omitempty" bson:"source,omitempty"`                 // PayU "field8" (e.g. QR) for UPI
 	BankRef       string    `json:"bank_ref,omitempty" bson:"bank_ref,omitempty"`             // bank reference number (UTR/RRN)
-	PayerVPA      string    `json:"payer_vpa,omitempty" bson:"payer_vpa,omitempty"`           // masked, e.g. de***@okicici
+	PayerVPA      string    `json:"payer_vpa,omitempty" bson:"payer_vpa,omitempty"`           // full UPI ID as sent by PayU
 	CardMask      string    `json:"card_mask,omitempty" bson:"card_mask,omitempty"`           // as sent by PayU (already masked)
 	UnmappedState string    `json:"gateway_status,omitempty" bson:"gateway_status,omitempty"` // PayU "unmappedstatus": captured, failed, ...
 	ErrorCode     string    `json:"error_code,omitempty" bson:"error_code,omitempty"`

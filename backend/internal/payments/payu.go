@@ -277,7 +277,8 @@ func MaskVPA(v string) string {
 }
 
 // DetailsFromForm extracts how a payment was made from a PayU callback/webhook form (or the
-// verify_payment transaction map). It never keeps a full UPI handle.
+// verify_payment transaction map). The payer UPI ID is kept in full; callers that show it to
+// mahal admins must pass it through MaskVPA.
 func DetailsFromForm(f map[string]string) *domain.PaymentDetails {
 	mode := strings.ToUpper(strings.TrimSpace(f["mode"]))
 	bank := strings.ToUpper(strings.TrimSpace(f["bankcode"]))
@@ -292,7 +293,7 @@ func DetailsFromForm(f map[string]string) *domain.PaymentDetails {
 	switch mode {
 	case "UPI":
 		d.Source = src
-		d.PayerVPA = MaskVPA(f["field3"])
+		d.PayerVPA = strings.TrimSpace(f["field3"])
 		switch {
 		case src == "QR":
 			d.Method = "upi_qr"
