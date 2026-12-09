@@ -5,6 +5,7 @@ import type {
   CreateMahalInput, GstMeter, Mahal, OtpSendResult, OtpVerifyResult, Payout, PayoutPreview, PendingBoard, PendingProductView, ProductInput,
   CollectionsQuery, CollectionsView, StaffCampaign, StaffOrder, StaffProduct, UpdateMahalInput, Volunteer, VolunteerMe, VolunteerSettings,
 } from './authed-types'
+import type { PageSettings } from './types'
 
 type Init = { method?: string; body?: unknown; idem?: string }
 
@@ -88,6 +89,8 @@ export const authed = {
     verifyCash: (id: string) => authedRequest<{ ok: boolean }>(`/admin/cash/${encodeURIComponent(id)}/verify`, j('POST', {})),
     board: (cid: string) => authedRequest<BoardAdminView>(`/admin/campaigns/${encodeURIComponent(cid)}/board`).then(normBoard),
     saveBoard: (cid: string, b: BoardSettings) => authedRequest<unknown>(`/admin/campaigns/${encodeURIComponent(cid)}/board`, j('PUT', b)),
+    page: (campId: string) => authedRequest<PageSettings>(`/admin/campaigns/${encodeURIComponent(campId)}/page`),
+    savePage: (campId: string, b: PageSettings) => authedRequest<PageSettings>(`/admin/campaigns/${encodeURIComponent(campId)}/page`, j('PUT', b)),
     volunteers: (campId: string) => authedRequest<AdminVolunteersView>(`/admin/campaigns/${encodeURIComponent(campId)}/volunteers`),
     setVolunteerSettings: (campId: string, b: VolunteerSettings) => authedRequest<VolunteerSettings>(`/admin/campaigns/${encodeURIComponent(campId)}/volunteer-settings`, j('PUT', b)),
     addVolunteer: (campId: string, b: { name: string; phone: string }) => authedRequest<AdminVolunteer>(`/admin/campaigns/${encodeURIComponent(campId)}/volunteers`, j('POST', b)),

@@ -92,7 +92,7 @@ export function CampaignPage({ slug, refCode, volunteerName }: { slug: string; r
   const setQty = (p: Product, n: number) => setSel(n <= 0 ? null : { id: p.id, qty: n })
 
   return (
-    <div className="space-y-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-2">
+    <div data-accent={c.page?.accent || undefined} className="space-y-5 pb-[calc(6.5rem+env(safe-area-inset-bottom))] pt-2">
       <PullToRefresh onRefresh={() => qc.refetchQueries({ queryKey: ['campaign', slug] })} />
       <section aria-label={t('camp.raised')} className="hero-card relative overflow-hidden rounded-xl text-white">
         <div className="relative z-10 flex min-h-[16rem] flex-col justify-end space-y-3 p-4 min-[400px]:min-h-[18.5rem] min-[400px]:p-5">
@@ -109,6 +109,14 @@ export function CampaignPage({ slug, refCode, volunteerName }: { slug: string; r
         </div>
       </section>
       <LiveAnnounce text={announce} />
+      {(() => {
+        const notice = pick(c.page?.notice_ml ?? '', c.page?.notice_en ?? '')
+        const about = pick(c.page?.about_ml ?? '', c.page?.about_en ?? '')
+        return (<>
+          {notice && <p role="note" className="flex items-start gap-2 rounded-xl bg-primary-soft px-3 py-2.5 text-sm font-medium leading-snug ring-1 ring-border"><Icon name="sparkle" size={16} className="mt-0.5 shrink-0 text-primary" /><span className="min-w-0">{notice}</span></p>}
+          {about && <p className="whitespace-pre-line text-[0.9375rem] leading-relaxed text-muted">{about}</p>}
+        </>)
+      })()}
 
       <Ticker recent={live.recent} />
 

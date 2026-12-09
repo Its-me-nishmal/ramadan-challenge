@@ -64,6 +64,8 @@ func (s *Server) routes(mux *http.ServeMux) {
 	mux.Handle("GET /v1/admin/campaigns/{id}/board", wrap(s.admOrSuper, s.adminBoardGet))
 	mux.Handle("PUT /v1/admin/campaigns/{id}/board", wrap(s.admOrSuper, s.adminBoardPut))
 	mux.Handle("GET /v1/admin/campaigns/{id}/volunteers", wrap(s.admOrSuper, s.adminListVolunteers))
+	mux.Handle("GET /v1/admin/campaigns/{id}/page", wrap(s.admOrSuper, s.adminPageGet))
+	mux.Handle("PUT /v1/admin/campaigns/{id}/page", wrap(s.admOrSuper, s.adminPagePut))
 	mux.Handle("PUT /v1/admin/campaigns/{id}/volunteer-settings", wrap(s.admOrSuper, s.adminSetVolunteerSettings))
 	mux.Handle("POST /v1/admin/campaigns/{id}/volunteers", wrap(s.admOrSuper, s.adminAddVolunteer))
 	mux.Handle("POST /v1/admin/volunteers/{volId}/status", wrap(s.admOrSuper, s.adminSetVolunteerStatus))

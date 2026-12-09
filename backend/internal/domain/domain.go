@@ -75,9 +75,28 @@ type Campaign struct {
 	Board                 BoardSettings  `json:"board" bson:"board"`
 	VolunteerRegOpen      bool           `json:"volunteer_reg_open" bson:"volunteer_reg_open"`
 	AutoApproveVolunteers bool           `json:"auto_approve_volunteers" bson:"auto_approve_volunteers"`
+	Page                  PageSettings   `json:"page" bson:"page"`
 	CreatedAt             time.Time      `json:"created_at" bson:"created_at"`
 	UpdatedAt             time.Time      `json:"updated_at" bson:"updated_at"`
 }
+
+// PageSettings is the mahal admin's small customisation of the public campaign page.
+// All fields are optional plain text (rendered escaped); zero value = default page.
+type PageSettings struct {
+	AboutML  string `json:"about_ml" bson:"about_ml,omitempty"`
+	AboutEN  string `json:"about_en" bson:"about_en,omitempty"`
+	NoticeML string `json:"notice_ml" bson:"notice_ml,omitempty"`
+	NoticeEN string `json:"notice_en" bson:"notice_en,omitempty"`
+	Accent   string `json:"accent" bson:"accent,omitempty"` // "" (default) or one of PageAccents
+}
+
+const (
+	PageAboutMax  = 400
+	PageNoticeMax = 140
+)
+
+// PageAccents is the allow-list of accent presets (keys mirrored in the web app).
+var PageAccents = map[string]bool{"emerald": true, "teal": true, "blue": true, "plum": true, "maroon": true}
 
 // BoardSettings controls the public leaderboards. Zero value (old documents without a
 // "board" field) means: enabled, volunteers shown, buyers hidden. Flags are stored

@@ -10,6 +10,7 @@ import { Pickup } from '@/features/admin/Pickup'
 import { Payouts } from '@/features/admin/Payouts'
 import { LeaderboardAdmin } from '@/features/admin/LeaderboardAdmin'
 import { Volunteers } from '@/features/admin/Volunteers'
+import { PageEditor } from '@/features/admin/PageEditor'
 import { Packs } from '@/features/admin/Packs'
 import { useBoard } from '@/features/admin/useBoard'
 import { Collections } from '@/routes/super/Collections'
@@ -29,7 +30,7 @@ function App() {
   const snap = useQuery({ queryKey: ['campaign', current?.slug], queryFn: () => api.campaign(current!.slug), enabled: !!current, staleTime: 60_000, retry: 1 })
   const products = useMemo(() => Object.fromEntries((snap.data?.products ?? []).map((p) => [p.id, pick(p.name_ml, p.name_en)])), [snap.data, pick])
   const titles = useMemo(() => Object.fromEntries(list.map((c) => [c.id, pick(c.title_ml, c.title_en)])), [list, pick])
-  const cur = ['pickup', 'packs', 'volunteers', 'leaderboard', 'collections', 'payouts'].includes(seg) ? seg : ''
+  const cur = ['pickup', 'packs', 'volunteers', 'leaderboard', 'page', 'collections', 'payouts'].includes(seg) ? seg : ''
 
   const body = camps.isLoading ? <ListSkeleton />
     : camps.error ? <ErrorBox error={camps.error} onRetry={() => void camps.refetch()} />
@@ -44,6 +45,7 @@ function App() {
         {current && cur === 'pickup' ? <Pickup campaignId={current.id} title={pick(current.title_ml, current.title_en)} board={board} products={products} />
           : current && cur === 'packs' ? <Packs campaignId={current.id} />
           : current && cur === 'volunteers' ? <Volunteers campaignId={current.id} />
+          : current && cur === 'page' ? <PageEditor campaignId={current.id} />
           : current && cur === 'leaderboard' ? <LeaderboardAdmin campaignId={current.id} />
           : cur === 'collections' ? <Collections scope="admin" />
           : cur === 'payouts' ? <Payouts titles={titles} />
@@ -58,6 +60,7 @@ function App() {
         { seg: 'packs', label: lang === 'ml' ? 'പാക്കുകൾ' : 'Packs', icon: <Icon name="package" size={22} /> },
         { seg: 'volunteers', label: lang === 'ml' ? 'വോളന്റിയർ' : 'Volunteers', icon: <Icon name="users" size={22} /> },
         { seg: 'leaderboard', label: t('st.leaderboard_tab'), icon: <Icon name="trophy" size={22} /> },
+        { seg: 'page', label: lang === 'ml' ? 'പേജ്' : 'Page', icon: <Icon name="sparkle" size={22} /> },
         { seg: 'collections', label: lang === 'ml' ? 'പിരിവ്' : 'Collections', icon: <Icon name="receipt" size={22} /> },
         { seg: 'payouts', label: t('st.payouts'), icon: <Icon name="receipt" size={22} /> },
       ]}>

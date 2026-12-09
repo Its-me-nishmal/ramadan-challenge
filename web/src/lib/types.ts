@@ -1,5 +1,6 @@
 /** Wire types mirrored from CONTRACT.md sections 4 and 5. Money is int paise. */
 export interface PickupPoint { id: string; name_ml: string; name_en: string }
+export interface PageSettings { about_ml?: string; about_en?: string; notice_ml?: string; notice_en?: string; accent?: string }
 export interface Campaign {
   id: string
   slug: string
@@ -13,6 +14,7 @@ export interface Campaign {
   refund_note_en?: string
   ends_at?: string
   volunteer_reg_open?: boolean
+  page?: PageSettings
   board?: BoardFlags
 }
 export interface Product {

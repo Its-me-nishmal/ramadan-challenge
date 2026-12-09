@@ -48,24 +48,25 @@ func pickupNameEN(s string) string { return toPickupView(s).NameEN }
 // ---- campaign view ----
 
 type campaignView struct {
-	ID           string                `json:"id"`
-	MahalID      string                `json:"mahal_id"`
-	MahalName    string                `json:"mahal_name"`
-	Slug         string                `json:"slug"`
-	TitleML      string                `json:"title_ml"`
-	TitleEN      string                `json:"title_en"`
-	StateCode    string                `json:"state_code"`
-	GoalQty      int                   `json:"goal_qty"`
-	StartsAt     *time.Time            `json:"starts_at,omitempty"`
-	EndsAt       *time.Time            `json:"ends_at,omitempty"`
-	Status       domain.CampaignStatus `json:"status"`
-	PickupPoints []pickupView          `json:"pickup_points"`
-	RefundNoteML string                `json:"refund_note_ml"`
-	RefundNoteEN string                `json:"refund_note_en"`
+	ID               string                `json:"id"`
+	MahalID          string                `json:"mahal_id"`
+	MahalName        string                `json:"mahal_name"`
+	Slug             string                `json:"slug"`
+	TitleML          string                `json:"title_ml"`
+	TitleEN          string                `json:"title_en"`
+	StateCode        string                `json:"state_code"`
+	GoalQty          int                   `json:"goal_qty"`
+	StartsAt         *time.Time            `json:"starts_at,omitempty"`
+	EndsAt           *time.Time            `json:"ends_at,omitempty"`
+	Status           domain.CampaignStatus `json:"status"`
+	PickupPoints     []pickupView          `json:"pickup_points"`
+	RefundNoteML     string                `json:"refund_note_ml"`
+	RefundNoteEN     string                `json:"refund_note_en"`
 	Board            domain.BoardSettings  `json:"board"`
 	VolunteerRegOpen bool                  `json:"volunteer_reg_open"`
+	Page             domain.PageSettings   `json:"page"`
 	CreatedAt        time.Time             `json:"created_at"`
-	UpdatedAt    time.Time             `json:"updated_at"`
+	UpdatedAt        time.Time             `json:"updated_at"`
 }
 
 type snapshotView struct {
@@ -101,7 +102,7 @@ func (s *Server) toSnapshotView(ctx context.Context, snap *ports.CampaignSnapsho
 		Campaign: campaignView{ID: c.ID, MahalID: c.MahalID, MahalName: s.mahalName(ctx, c.MahalID), Slug: c.Slug,
 			TitleML: c.TitleML, TitleEN: c.TitleEN, StateCode: c.StateCode, GoalQty: c.GoalQty,
 			StartsAt: optTime(c.StartsAt), EndsAt: optTime(c.EndsAt), Status: c.Status, PickupPoints: pp,
-			RefundNoteML: refundNoteML, RefundNoteEN: refundNoteEN, Board: c.Board, VolunteerRegOpen: c.VolunteerRegOpen, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt},
+			RefundNoteML: refundNoteML, RefundNoteEN: refundNoteEN, Board: c.Board, VolunteerRegOpen: c.VolunteerRegOpen, Page: c.Page, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt},
 		TotalPaise: snap.TotalPaise, PacksSold: snap.PacksSold, GoalQty: snap.GoalQty,
 		Products: snap.Products, Leaderboard: b.Rows, Recent: snap.Recent,
 	}
