@@ -13,12 +13,13 @@ type Config struct {
 	Port        string
 	Env         string // dev|production
 	CORSOrigins []string
+	WebDir      string // optional: built web app (web/dist) served by this server; empty = API only
 
-	MongoURI        string
-	DBName          string
-	MahalFlowURI    string
-	MahalFlowDBName string
-	FirebaseProject string
+	MongoURI         string
+	DBName           string
+	MahalFlowURI     string
+	MahalFlowDBName  string
+	FirebaseProject  string
 	AuthDevBypass    bool
 	SuperAdminUIDs   []string
 	SuperAdminPhones []string
@@ -92,30 +93,31 @@ func FromLookup(get func(string) string) (*Config, error) {
 	}
 
 	c := &Config{
-		Port:            str("PORT", "8080"),
-		Env:             strings.ToLower(str("ENV", "dev")),
-		CORSOrigins:     list("CORS_ORIGINS"),
-		MongoURI:        str("MONGO_URI", ""),
-		DBName:          str("DB_NAME", "ramadan_challenge"),
-		MahalFlowURI:    str("MAHALFLOW_MONGO_URI", ""),
-		MahalFlowDBName: str("MAHALFLOW_DB_NAME", ""),
-		FirebaseProject: str("FIREBASE_PROJECT_ID", ""),
+		Port:             str("PORT", "8080"),
+		Env:              strings.ToLower(str("ENV", "dev")),
+		CORSOrigins:      list("CORS_ORIGINS"),
+		WebDir:           str("WEB_DIR", ""),
+		MongoURI:         str("MONGO_URI", ""),
+		DBName:           str("DB_NAME", "ramadan_challenge"),
+		MahalFlowURI:     str("MAHALFLOW_MONGO_URI", ""),
+		MahalFlowDBName:  str("MAHALFLOW_DB_NAME", ""),
+		FirebaseProject:  str("FIREBASE_PROJECT_ID", ""),
 		AuthDevBypass:    boolean("AUTH_DEV_BYPASS"),
 		SuperAdminUIDs:   list("SUPER_ADMIN_UIDS"),
 		SuperAdminPhones: list("SUPER_ADMIN_PHONES"),
-		PGAPIURL:        str("PG_API_URL", ""),
-		PGAPIKey:        str("PG_API_KEY", ""),
-		PGSalt:          str("PG_SALT", ""),
-		PGInfoAPIURL:    str("PG_INFO_API_URL", ""),
-		PGReturnURL:     str("PG_RETURN_URL", ""),
-		PGFallbackEmail: str("PG_FALLBACK_EMAIL", ""),
-		PaymentTest:     boolean("PAYMENT_TEST_MODE"),
-		PublicBaseURL:   strings.TrimRight(str("PUBLIC_BASE_URL", "http://localhost:5173"), "/"),
-		StateCode:       str("CAMPAIGN_STATE_CODE", "KL"),
-		FeeBPS:          num("FEE_BPS", 500),
-		GatewayBPS:      num("GATEWAY_BPS", 200),
-		TrustProxy:      boolean("TRUST_PROXY"),
-		TrackSecret:     str("TRACK_SECRET", ""),
+		PGAPIURL:         str("PG_API_URL", ""),
+		PGAPIKey:         str("PG_API_KEY", ""),
+		PGSalt:           str("PG_SALT", ""),
+		PGInfoAPIURL:     str("PG_INFO_API_URL", ""),
+		PGReturnURL:      str("PG_RETURN_URL", ""),
+		PGFallbackEmail:  str("PG_FALLBACK_EMAIL", ""),
+		PaymentTest:      boolean("PAYMENT_TEST_MODE"),
+		PublicBaseURL:    strings.TrimRight(str("PUBLIC_BASE_URL", "http://localhost:5173"), "/"),
+		StateCode:        str("CAMPAIGN_STATE_CODE", "KL"),
+		FeeBPS:           num("FEE_BPS", 500),
+		GatewayBPS:       num("GATEWAY_BPS", 200),
+		TrustProxy:       boolean("TRUST_PROXY"),
+		TrackSecret:      str("TRACK_SECRET", ""),
 	}
 	if c.Env != "dev" && c.Env != "production" {
 		errs = append(errs, fmt.Errorf("ENV: want dev|production, got %q", c.Env))

@@ -1,0 +1,9 @@
+**/node_modules
+**/.env*
+**/*.env
+.git
+.github
+.locks
+web/dist
+**/*.md
+**/*_test.go

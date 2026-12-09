@@ -89,4 +89,9 @@ func (s *Server) routes(mux *http.ServeMux) {
 	mux.Handle("POST /v1/super/payouts", wrap(sup, s.superCreatePayout))
 	mux.Handle("GET /v1/super/audit", wrap(sup, s.superAudit))
 	mux.Handle("GET /v1/super/stream", wrap(supS, s.superStream))
+
+	// web app (single-service deploy): catch-all, lowest priority, only when WEB_DIR is set
+	if s.Cfg.WebDir != "" {
+		mux.Handle("GET /", s.webApp(s.Cfg.WebDir))
+	}
 }
