@@ -18,7 +18,7 @@ export function Root() {
   useEffect(() => {
     try { if (localStorage.getItem('rc.updated')) { localStorage.removeItem('rc.updated'); toast({ title: t('pwa.updated'), icon: 'sparkle', duration: 2000 }) } } catch { /* ignore */ }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  const w = staff ? 'max-w-2xl' : 'max-w-[30rem]'
+  const w = staff ? 'max-w-2xl' : path === '/' ? 'max-w-5xl' : 'max-w-[30rem]'
   return (
     <div className="bg-grain app-bg flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[70] focus:rounded-md focus:bg-surface focus:p-3">Skip to content</a>
