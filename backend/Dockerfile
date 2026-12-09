@@ -6,6 +6,12 @@ WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+# Firebase web config is baked in at build time. On Render, set these as env vars (they reach the build as ARGs).
+ARG VITE_FIREBASE_API_KEY
+ARG VITE_FIREBASE_AUTH_DOMAIN
+ARG VITE_FIREBASE_PROJECT_ID
+ARG VITE_FIREBASE_APP_ID
+ARG VITE_DEFAULT_SLUG
 RUN npm run build
 
 FROM golang:1.27-alpine AS build
