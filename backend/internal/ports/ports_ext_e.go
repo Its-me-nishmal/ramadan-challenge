@@ -1,6 +1,10 @@
 package ports
 
-import "context"
+import (
+	"context"
+
+	"ramadanchallenge/internal/domain"
+)
 
 // Extensions added by Agent E (integration + hardening). Additive only.
 
@@ -10,4 +14,10 @@ import "context"
 // event would be swallowed forever as "already seen".
 type EventForgetter interface {
 	ForgetEvent(ctx context.Context, txnid, eventID string) error
+}
+
+// PaymentDetailsRecorder is implemented by PaymentRepo implementations that can store how a
+// payment was made (UPI/card/netbanking, bank ref, masked payer). Optional: callers type-assert.
+type PaymentDetailsRecorder interface {
+	SetDetails(ctx context.Context, txnid string, d domain.PaymentDetails) error
 }

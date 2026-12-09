@@ -661,6 +661,18 @@ func (r *paymentRepo) MarkEventSeen(_ context.Context, txnid, eventID string) (b
 	return true, nil
 }
 
+// SetDetails implements ports.PaymentDetailsRecorder.
+func (r *paymentRepo) SetDetails(_ context.Context, txnid string, d domain.PaymentDetails) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	p, ok := r.payments[txnid]
+	if !ok {
+		return ports.ErrNotFound
+	}
+	p.Detail = &d
+	return nil
+}
+
 // ForgetEvent implements ports.EventForgetter.
 func (r *paymentRepo) ForgetEvent(_ context.Context, txnid, eventID string) error {
 	r.mu.Lock()

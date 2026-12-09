@@ -102,3 +102,15 @@ export interface BoardAdminView {
   volunteers: { id: string; name: string; packs: number; packs_today: number; hidden: boolean }[]
   buyers: { name: string; packs: number; packs_today: number; shown: boolean }[]
 }
+
+export interface CollectionRow {
+  at: string; order_id: string; receipt_no?: string; mahal_id: string; mahal_name: string; campaign_id: string; campaign_slug: string
+  channel: 'online' | 'cash'; status: string; buyer_name: string; volunteer_id?: string; qty: number; amount_paise: number; fee_paise: number
+  txnid?: string; payu_ref?: string; payment_status?: string; payout_id?: string
+  method: string; mode?: string; bank_code?: string; source?: string; bank_ref?: string; payer_vpa?: string; paid_at?: string
+}
+export interface CollectionTotals {
+  orders: number; qty: number; gross_paise: number; online_paise: number; cash_paise: number; fee_paise: number; paid_out_paise: number; payable_paise: number
+}
+export interface CollectionsView { totals: CollectionTotals; by_mahal: Array<CollectionTotals & { mahal_id: string; mahal_name: string }>; rows: CollectionRow[] }
+export interface CollectionsQuery { mahal_id?: string; campaign_id?: string; channel?: string; method?: string; from?: string; to?: string }

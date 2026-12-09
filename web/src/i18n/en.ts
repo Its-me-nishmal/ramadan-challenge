@@ -106,6 +106,7 @@ export const en = {
   'co.err.pickup': 'Choose pickup',
   'co.err.qty': '1 to {max}',
   'co.err.submit': 'Payment did not start. Retry.',
+  'co.err.closed': 'This campaign is not open for orders right now.',
   'co.err.sold_out': 'Just sold out',
   'ord.title': 'Order',
   'ord.step.paid': 'Paid',

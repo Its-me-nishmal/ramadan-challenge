@@ -54,7 +54,7 @@ func TestAmounts(t *testing.T) {
 
 func TestBuildRequest(t *testing.T) {
 	g := gw(t, nil)
-	o := domain.Order{ID: "ord1", Qty: 2, AmountPaise: 100000}
+	o := domain.Order{ID: "ord1", Qty: 2, AmountPaise: 100000, MahalID: "mahal-0a1b", CampaignID: "camp9", VolunteerID: "vol7", ProductID: "prod5 <x>"}
 	p := domain.Payment{TxnID: "RC-abc-1", AmountPaise: 100000}
 	action, f, err := g.BuildRequest(o, p, domain.Buyer{Name: "Asha <script>", Phone: "+91 98765 43210"})
 	if err != nil {
@@ -63,8 +63,19 @@ func TestBuildRequest(t *testing.T) {
 	if action == "" || f["amount"] != "1000.00" || f["udf1"] != "ord1" || f["phone"] != "9876543210" || f["firstname"] != "Asha script" {
 		t.Fatalf("%v", f)
 	}
+	if f["udf2"] != "mahal-0a1b" || f["udf3"] != "camp9" || f["udf4"] != "vol7" || f["udf5"] != "prod5x" {
+		t.Fatalf("udf mapping %v", f)
+	}
 	if f["hash"] != RequestHash(tKey, tSalt, f) || len(f["hash"]) != 128 {
 		t.Fatal("hash")
+	}
+	// PayU echoes udf1..5 back; the reverse hash over those same values must verify.
+	back := map[string]string{"key": tKey, "txnid": f["txnid"], "amount": f["amount"], "productinfo": f["productinfo"],
+		"firstname": f["firstname"], "email": f["email"], "udf1": f["udf1"], "udf2": f["udf2"], "udf3": f["udf3"], "udf4": f["udf4"], "udf5": f["udf5"],
+		"status": "success", "mihpayid": "99"}
+	back["hash"] = ResponseHash(tSalt, back)
+	if _, err := g.VerifyWebhook(back); err != nil {
+		t.Fatalf("reverse hash with udf2..5: %v", err)
 	}
 	if _, _, err := g.BuildRequest(o, domain.Payment{TxnID: "ORD-1", AmountPaise: 100000}, domain.Buyer{}); err == nil {
 		t.Fatal("prefix must be enforced")
@@ -280,5 +291,34 @@ func TestReconciler(t *testing.T) {
 	<-done
 	if len(o.events) < 2 {
 		t.Fatalf("loop did not reconcile: %d", len(o.events))
+	}
+}
+
+func TestDetailsFromForm(t *testing.T) {
+	d := DetailsFromForm(map[string]string{
+		"mode": "UPI", "bankcode": "INTENT", "field8": "QR", "field3": "dev.nishmal-1@okicici", "PG_TYPE": "UPI-PG",
+		"bank_ref_num": "670912708363", "unmappedstatus": "captured", "error": "E000", "error_Message": "No Error",
+		"addedon": "2026-12-09 11:39:47",
+	})
+	if d.Method != "upi_qr" || d.Mode != "UPI" || d.BankCode != "INTENT" || d.Source != "QR" || d.BankRef != "670912708363" {
+		t.Fatalf("%+v", d)
+	}
+	if d.PayerVPA != "de***@okicici" || d.UnmappedState != "captured" || d.ErrorMessage != "" {
+		t.Fatalf("%+v", d)
+	}
+	if got := d.PaidAt.UTC().Format("2006-01-02 15:04:05"); got != "2026-12-09 06:09:47" {
+		t.Fatalf("IST->UTC %s", got)
+	}
+	if m := DetailsFromForm(map[string]string{"mode": "UPI", "bankcode": "INTENT"}).Method; m != "upi_intent" {
+		t.Fatal(m)
+	}
+	if m := DetailsFromForm(map[string]string{"mode": "UPI", "bankcode": "UPI"}).Method; m != "upi_collect" {
+		t.Fatal(m)
+	}
+	if m := DetailsFromForm(map[string]string{"mode": "CC", "card_no": "512345XXXXXX2346"}); m.Method != "card" || m.CardMask != "512345XXXXXX2346" {
+		t.Fatalf("%+v", m)
+	}
+	if MaskVPA("nope") != "" || MaskVPA("a@b") != "a***@b" {
+		t.Fatal("mask")
 	}
 }

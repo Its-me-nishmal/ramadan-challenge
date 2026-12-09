@@ -107,6 +107,7 @@ export const ml: Record<Key, string> = {
   'co.err.pickup': 'കളക്ഷൻ തിരഞ്ഞെടുക്കൂ',
   'co.err.qty': '1 മുതൽ {max}',
   'co.err.submit': 'പേയ്മെന്റ് തുടങ്ങിയില്ല. വീണ്ടും ശ്രമിക്കൂ',
+  'co.err.closed': 'ഈ ക്യാമ്പയിൻ ഇപ്പോൾ ഓർഡറുകൾക്കായി തുറന്നിട്ടില്ല.',
   'co.err.sold_out': 'ഇപ്പോൾ തീർന്നു',
   'ord.title': 'ഓർഡർ',
   'ord.step.paid': 'പണമടച്ചു',

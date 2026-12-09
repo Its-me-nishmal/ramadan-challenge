@@ -47,6 +47,7 @@ func EnsureIndexes(ctx context.Context, db *mongo.Database) error {
 	specs := []spec{
 		{"payments", mongo.IndexModel{Keys: bson.D{{Key: "txnid", Value: 1}}, Options: options.Index().SetUnique(true)}},
 		{"payments", mongo.IndexModel{Keys: bson.D{{Key: "order_id", Value: 1}}}},
+		{"payments", mongo.IndexModel{Keys: bson.D{{Key: "mahal_id", Value: 1}, {Key: "created_at", Value: -1}}}},
 		{"payments", mongo.IndexModel{Keys: bson.D{{Key: "status", Value: 1}, {Key: "created_at", Value: 1}}}},
 		{"volunteers", mongo.IndexModel{Keys: bson.D{{Key: "ref_code", Value: 1}}, Options: options.Index().SetUnique(true)}},
 		{"volunteers", mongo.IndexModel{Keys: bson.D{{Key: "firebase_uid", Value: 1}}}},
@@ -445,6 +446,18 @@ func (r *paymentRepo) MarkEventSeen(ctx context.Context, txnid, eventID string) 
 }
 
 // ForgetEvent implements ports.EventForgetter (retry after a transient processing failure).
+// SetDetails records how the payment was made (ports.PaymentDetailsRecorder).
+func (r *paymentRepo) SetDetails(ctx context.Context, txnid string, d domain.PaymentDetails) error {
+	res, err := r.c.UpdateOne(ctx, bson.M{"txnid": txnid}, bson.M{"$set": bson.M{"detail": d}})
+	if err != nil {
+		return err
+	}
+	if res.MatchedCount == 0 {
+		return ports.ErrNotFound
+	}
+	return nil
+}
+
 func (r *paymentRepo) ForgetEvent(ctx context.Context, txnid, eventID string) error {
 	_, err := r.c.UpdateOne(ctx, bson.M{"txnid": txnid}, bson.M{"$pull": bson.M{"events_seen": eventID}})
 	return err

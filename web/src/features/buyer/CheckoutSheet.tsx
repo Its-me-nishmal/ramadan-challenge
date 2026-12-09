@@ -67,7 +67,7 @@ export function CheckoutSheet({ open, onOpenChange, campaign, products, initialP
     } catch (err) {
       const code = err instanceof ApiError ? err.code : ''
       haptic.error()
-      setErrors({ form: /stock|sold/.test(code) ? t('co.err.sold_out') : t('co.err.submit') })
+      setErrors({ form: /stock|sold/.test(code) ? t('co.err.sold_out') : code === 'state_not_allowed' ? t('co.err.closed') : t('co.err.submit') })
       setBusy(false)
     }
   }

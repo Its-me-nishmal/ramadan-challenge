@@ -61,22 +61,22 @@ const (
 )
 
 type Campaign struct {
-	ID           string         `json:"id" bson:"_id"`
-	MahalID      string         `json:"mahal_id" bson:"mahal_id"`
-	Slug         string         `json:"slug" bson:"slug"`
-	TitleML      string         `json:"title_ml" bson:"title_ml"`
-	TitleEN      string         `json:"title_en" bson:"title_en"`
-	StateCode    string         `json:"state_code" bson:"state_code"`
-	GoalQty      int            `json:"goal_qty" bson:"goal_qty"`
-	StartsAt     time.Time      `json:"starts_at" bson:"starts_at"`
-	EndsAt       time.Time      `json:"ends_at" bson:"ends_at"`
+	ID                    string         `json:"id" bson:"_id"`
+	MahalID               string         `json:"mahal_id" bson:"mahal_id"`
+	Slug                  string         `json:"slug" bson:"slug"`
+	TitleML               string         `json:"title_ml" bson:"title_ml"`
+	TitleEN               string         `json:"title_en" bson:"title_en"`
+	StateCode             string         `json:"state_code" bson:"state_code"`
+	GoalQty               int            `json:"goal_qty" bson:"goal_qty"`
+	StartsAt              time.Time      `json:"starts_at" bson:"starts_at"`
+	EndsAt                time.Time      `json:"ends_at" bson:"ends_at"`
 	Status                CampaignStatus `json:"status" bson:"status"`
 	PickupPoints          []string       `json:"pickup_points" bson:"pickup_points"`
 	Board                 BoardSettings  `json:"board" bson:"board"`
 	VolunteerRegOpen      bool           `json:"volunteer_reg_open" bson:"volunteer_reg_open"`
 	AutoApproveVolunteers bool           `json:"auto_approve_volunteers" bson:"auto_approve_volunteers"`
 	CreatedAt             time.Time      `json:"created_at" bson:"created_at"`
-	UpdatedAt    time.Time      `json:"updated_at" bson:"updated_at"`
+	UpdatedAt             time.Time      `json:"updated_at" bson:"updated_at"`
 }
 
 // BoardSettings controls the public leaderboards. Zero value (old documents without a
@@ -170,15 +170,18 @@ const (
 )
 
 type Payment struct {
-	ID          string        `json:"id" bson:"_id"`
-	OrderID     string        `json:"order_id" bson:"order_id"`
-	TxnID       string        `json:"txnid" bson:"txnid"` // unique, prefix RC-
-	PayURef     string        `json:"payu_ref" bson:"payu_ref"`
-	AmountPaise Paise         `json:"amount_paise" bson:"amount_paise"`
-	Status      PaymentStatus `json:"status" bson:"status"`
-	EventsSeen  []string      `json:"-" bson:"events_seen"`
-	CreatedAt   time.Time     `json:"created_at" bson:"created_at"`
-	UpdatedAt   time.Time     `json:"updated_at" bson:"updated_at"`
+	ID          string          `json:"id" bson:"_id"`
+	OrderID     string          `json:"order_id" bson:"order_id"`
+	MahalID     string          `json:"mahal_id,omitempty" bson:"mahal_id,omitempty"`
+	CampaignID  string          `json:"campaign_id,omitempty" bson:"campaign_id,omitempty"`
+	TxnID       string          `json:"txnid" bson:"txnid"` // unique, prefix RC-
+	PayURef     string          `json:"payu_ref" bson:"payu_ref"`
+	AmountPaise Paise           `json:"amount_paise" bson:"amount_paise"`
+	Status      PaymentStatus   `json:"status" bson:"status"`
+	EventsSeen  []string        `json:"-" bson:"events_seen"`
+	Detail      *PaymentDetails `json:"detail,omitempty" bson:"detail,omitempty"`
+	CreatedAt   time.Time       `json:"created_at" bson:"created_at"`
+	UpdatedAt   time.Time       `json:"updated_at" bson:"updated_at"`
 }
 
 // LedgerEntry is append-only. AmountPaise is signed.
@@ -262,4 +265,21 @@ type Event struct {
 	ID   int64           `json:"id"`
 	Type string          `json:"type"`
 	Data json.RawMessage `json:"data"`
+}
+
+// PaymentDetails is what the gateway told us about HOW a payment was made. No full card numbers
+// or full UPI handles are kept: the payer VPA is masked and card numbers arrive already masked.
+type PaymentDetails struct {
+	Method        string    `json:"method" bson:"method"`                                     // upi_qr | upi_intent | upi_collect | upi | card | netbanking | wallet | emi | other
+	Mode          string    `json:"mode,omitempty" bson:"mode,omitempty"`                     // PayU "mode": UPI, CC, DC, NB, ...
+	BankCode      string    `json:"bank_code,omitempty" bson:"bank_code,omitempty"`           // PayU "bankcode": INTENT, UPI, HDFB, ...
+	PGType        string    `json:"pg_type,omitempty" bson:"pg_type,omitempty"`               // PayU "PG_TYPE": UPI-PG, CC-PG, ...
+	Source        string    `json:"source,omitempty" bson:"source,omitempty"`                 // PayU "field8" (e.g. QR) for UPI
+	BankRef       string    `json:"bank_ref,omitempty" bson:"bank_ref,omitempty"`             // bank reference number (UTR/RRN)
+	PayerVPA      string    `json:"payer_vpa,omitempty" bson:"payer_vpa,omitempty"`           // masked, e.g. de***@okicici
+	CardMask      string    `json:"card_mask,omitempty" bson:"card_mask,omitempty"`           // as sent by PayU (already masked)
+	UnmappedState string    `json:"gateway_status,omitempty" bson:"gateway_status,omitempty"` // PayU "unmappedstatus": captured, failed, ...
+	ErrorCode     string    `json:"error_code,omitempty" bson:"error_code,omitempty"`
+	ErrorMessage  string    `json:"error_message,omitempty" bson:"error_message,omitempty"`
+	PaidAt        time.Time `json:"paid_at,omitempty" bson:"paid_at,omitempty"`
 }

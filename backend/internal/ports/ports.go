@@ -215,6 +215,7 @@ type PaymentEvent struct {
 	Kind        PaymentEventKind
 	AmountPaise domain.Paise
 	PayURef     string
+	Detail      *domain.PaymentDetails // how it was paid, when the gateway said so
 }
 
 type OrderService interface {

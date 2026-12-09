@@ -3,7 +3,7 @@ import { getAuthMaterial } from '@/features/auth/store'
 import type {
   AdminProductUpdateInput, AdminVolunteer, AdminVolunteersView, AuditRow, AuthMe, BoardAdminView, BoardSettings, CampaignInput, CashOrderBody,
   CreateMahalInput, GstMeter, Mahal, OtpSendResult, OtpVerifyResult, Payout, PayoutPreview, PendingBoard, PendingProductView, ProductInput,
-  StaffCampaign, StaffOrder, StaffProduct, UpdateMahalInput, Volunteer, VolunteerMe, VolunteerSettings,
+  CollectionsQuery, CollectionsView, StaffCampaign, StaffOrder, StaffProduct, UpdateMahalInput, Volunteer, VolunteerMe, VolunteerSettings,
 } from './authed-types'
 
 type Init = { method?: string; body?: unknown; idem?: string }
@@ -37,6 +37,19 @@ export async function openAuthedDocument(path: string): Promise<void> {
     if (win) win.location.href = url; else window.open(url, '_blank')
     setTimeout(() => URL.revokeObjectURL(url), 120_000)
   } catch (e) { win?.close(); throw e }
+}
+
+/** Fetch an authed file and save it through a temporary download link. */
+export async function downloadAuthedFile(path: string, filename: string): Promise<void> {
+  const a = await getAuthMaterial(false)
+  const h = new Headers(a.headers)
+  if (a.token) h.set('Authorization', `Bearer ${a.token}`)
+  const res = await fetch(`${API_BASE}/v1${path}`, { headers: h })
+  if (!res.ok) throw new ApiError(res.status, 'http_' + res.status, res.statusText)
+  const url = URL.createObjectURL(await res.blob())
+  const el = document.createElement('a')
+  el.href = url; el.download = filename; document.body.appendChild(el); el.click(); el.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 
 const q = (o: Record<string, string | undefined>) => {
@@ -82,6 +95,8 @@ export const authed = {
     products: (campId: string) => authedRequest<StaffProduct[]>(`/admin/campaigns/${encodeURIComponent(campId)}/products`),
     proposeProduct: (campId: string, b: ProductInput) => authedRequest<StaffProduct>(`/admin/campaigns/${encodeURIComponent(campId)}/products`, j('POST', b)),
     updateProduct: (id: string, b: AdminProductUpdateInput) => authedRequest<StaffProduct>(`/admin/products/${encodeURIComponent(id)}`, j('PUT', b)),
+    collections: (f: CollectionsQuery) => authedRequest<CollectionsView>(`/admin/collections${q({ ...f })}`),
+    downloadCollections: (f: CollectionsQuery) => downloadAuthedFile(`/admin/collections${q({ ...f, format: 'csv' })}`, 'collections.csv'),
     payouts: () => authedRequest<Payout[]>('/admin/payouts'),
     openStatement: (id: string) => openAuthedDocument(`/admin/payouts/${encodeURIComponent(id)}/statement`),
   },
@@ -101,6 +116,8 @@ export const authed = {
     gst: () => authedRequest<GstMeter>('/super/gst-meter'),
     payoutPreview: (mahal_id: string, campaign_id: string) => authedRequest<PayoutPreview>(`/super/payouts/preview${q({ mahal_id, campaign_id })}`),
     createPayout: (b: { mahal_id: string; campaign_id: string; utr: string; order_ids: string[] }) => authedRequest<Payout>('/super/payouts', j('POST', b)),
+    collections: (f: CollectionsQuery) => authedRequest<CollectionsView>(`/super/collections${q({ ...f })}`),
+    downloadCollections: (f: CollectionsQuery) => downloadAuthedFile(`/super/collections${q({ ...f, format: 'csv' })}`, 'collections.csv'),
     audit: (limit = 100) => authedRequest<AuditRow[]>(`/super/audit?limit=${limit}`),
   },
 }

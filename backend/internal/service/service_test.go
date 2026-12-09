@@ -962,3 +962,21 @@ func TestReconcile(t *testing.T) {
 		t.Fatalf("status %s", o.Status)
 	}
 }
+
+func TestOnPaymentRecordsDetailsAndMahal(t *testing.T) {
+	e := newEnv(t, 10, 10)
+	res, err := e.create(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Payment.MahalID != res.Order.MahalID || res.Payment.CampaignID != res.Order.CampaignID || res.Payment.MahalID == "" {
+		t.Fatalf("payment must carry mahal/campaign: %+v", res.Payment)
+	}
+	d := &domain.PaymentDetails{Method: "upi_qr", Mode: "UPI", BankRef: "123"}
+	must(t, e.svc.Orders.OnPayment(e.ctx, ports.PaymentEvent{TxnID: res.Payment.TxnID, EventID: "d1", Kind: ports.PayEventSuccess,
+		AmountPaise: res.Payment.AmountPaise, PayURef: "m1", Detail: d}))
+	p, err := e.st.Payments.ByTxnID(e.ctx, res.Payment.TxnID)
+	if err != nil || p.Detail == nil || p.Detail.Method != "upi_qr" || p.Detail.BankRef != "123" {
+		t.Fatalf("details not stored: %+v err=%v", p, err)
+	}
+}

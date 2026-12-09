@@ -164,7 +164,25 @@ func cleanPhone(s string) string {
 	return d
 }
 
-// BuildRequest returns the PayU form-post params. udf1 carries the order id.
+// udf keeps only characters PayU accepts in udf fields and caps the length.
+func udf(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r == '-' || r == '_' {
+			b.WriteRune(r)
+		}
+	}
+	out := b.String()
+	if len(out) > 100 {
+		out = out[:100]
+	}
+	return out
+}
+
+// BuildRequest returns the PayU form-post params. udf1..udf5 carry our own references so every
+// PayU report/webhook can be traced back without a lookup: udf1 order id, udf2 mahal id,
+// udf3 campaign id, udf4 volunteer id ("" for direct buyers), udf5 product id.
+// PayU only allows plain characters in udf fields; our ids are hex or "mahal-<hex>", which is safe.
 func (g *PayU) BuildRequest(order domain.Order, p domain.Payment, buyer domain.Buyer) (string, map[string]string, error) {
 	if !strings.HasPrefix(p.TxnID, TxnPrefix) {
 		return "", nil, fmt.Errorf("payments: txnid %q lacks %s prefix", p.TxnID, TxnPrefix)
@@ -186,7 +204,10 @@ func (g *PayU) BuildRequest(order domain.Order, p domain.Payment, buyer domain.B
 		"surl":        g.cfg.ReturnURL,
 		"furl":        g.cfg.ReturnURL,
 		"udf1":        order.ID,
-		"udf2":        "", "udf3": "", "udf4": "", "udf5": "",
+		"udf2":        udf(order.MahalID),
+		"udf3":        udf(order.CampaignID),
+		"udf4":        udf(order.VolunteerID),
+		"udf5":        udf(order.ProductID),
 	}
 	f["hash"] = RequestHash(g.cfg.Key, g.cfg.Salt, f)
 	return g.cfg.ActionURL, f, nil
@@ -236,7 +257,76 @@ func (g *PayU) VerifyWebhook(form map[string]string) (ports.PaymentEvent, error)
 		Kind:        kind,
 		AmountPaise: amt,
 		PayURef:     mih,
+		Detail:      DetailsFromForm(form),
 	}, nil
+}
+
+var istZone = time.FixedZone("IST", 5*3600+1800)
+
+// MaskVPA keeps the first two characters of a UPI handle: "dev.nishmal-1@okicici" -> "de***@okicici".
+func MaskVPA(v string) string {
+	v = strings.TrimSpace(v)
+	user, host, ok := strings.Cut(v, "@")
+	if !ok || user == "" {
+		return ""
+	}
+	if len(user) > 2 {
+		user = user[:2]
+	}
+	return user + "***@" + host
+}
+
+// DetailsFromForm extracts how a payment was made from a PayU callback/webhook form (or the
+// verify_payment transaction map). It never keeps a full UPI handle.
+func DetailsFromForm(f map[string]string) *domain.PaymentDetails {
+	mode := strings.ToUpper(strings.TrimSpace(f["mode"]))
+	bank := strings.ToUpper(strings.TrimSpace(f["bankcode"]))
+	src := strings.ToUpper(strings.TrimSpace(f["field8"]))
+	d := &domain.PaymentDetails{
+		Mode: mode, BankCode: bank, PGType: f["PG_TYPE"], BankRef: firstNonEmpty(f["bank_ref_num"], f["bank_ref_no"]),
+		UnmappedState: strings.ToLower(f["unmappedstatus"]), ErrorCode: f["error"], ErrorMessage: f["error_Message"],
+	}
+	if d.ErrorCode == "E000" && (d.ErrorMessage == "" || strings.EqualFold(d.ErrorMessage, "No Error")) {
+		d.ErrorMessage = ""
+	}
+	switch mode {
+	case "UPI":
+		d.Source = src
+		d.PayerVPA = MaskVPA(f["field3"])
+		switch {
+		case src == "QR":
+			d.Method = "upi_qr"
+		case bank == "INTENT":
+			d.Method = "upi_intent"
+		case bank == "UPI":
+			d.Method = "upi_collect"
+		default:
+			d.Method = "upi"
+		}
+	case "CC", "DC":
+		d.Method, d.CardMask = "card", f["card_no"]
+	case "NB":
+		d.Method = "netbanking"
+	case "CASH", "WALLET":
+		d.Method = "wallet"
+	case "EMI":
+		d.Method = "emi"
+	default:
+		d.Method = "other"
+	}
+	if t, err := time.ParseInLocation("2006-01-02 15:04:05", f["addedon"], istZone); err == nil {
+		d.PaidAt = t.UTC()
+	}
+	return d
+}
+
+func firstNonEmpty(v ...string) string {
+	for _, s := range v {
+		if s != "" {
+			return s
+		}
+	}
+	return ""
 }
 
 func classify(form map[string]string, status string) (ports.PaymentEventKind, bool) {
@@ -323,11 +413,16 @@ func parseVerify(body []byte, txnid string) (ports.PaymentEvent, error) {
 	if !ok {
 		return ports.PaymentEvent{}, ErrPending
 	}
+	flat := map[string]string{}
+	for k := range d {
+		flat[k] = str(k)
+	}
 	return ports.PaymentEvent{
 		TxnID:       txnid,
 		EventID:     EventID(txnid, string(kind)+":"+status, mih),
 		Kind:        kind,
 		AmountPaise: amt,
 		PayURef:     mih,
+		Detail:      DetailsFromForm(flat),
 	}, nil
 }

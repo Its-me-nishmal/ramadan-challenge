@@ -145,7 +145,7 @@ func (s *OrderSvc) Create(ctx context.Context, in ports.CreateOrderInput) (*port
 		return nil, err
 	}
 	pay := &domain.Payment{
-		ID: newID(), OrderID: o.ID, TxnID: newTxnID(camp.Slug, now), AmountPaise: o.AmountPaise,
+		ID: newID(), OrderID: o.ID, MahalID: o.MahalID, CampaignID: o.CampaignID, TxnID: newTxnID(camp.Slug, now), AmountPaise: o.AmountPaise,
 		Status: domain.PaymentInitiated, EventsSeen: []string{}, CreatedAt: now, UpdatedAt: now,
 	}
 	if err := c.st.Payments.Create(ctx, pay); err != nil {
@@ -245,6 +245,11 @@ func (s *OrderSvc) OnPayment(ctx context.Context, ev ports.PaymentEvent) (retErr
 	o, err := c.st.Orders.ByID(ctx, pay.OrderID)
 	if err != nil {
 		return err
+	}
+	if ev.Detail != nil && (ev.Kind == ports.PayEventSuccess || ev.Kind == ports.PayEventFailed) {
+		if rec, ok := c.st.Payments.(ports.PaymentDetailsRecorder); ok {
+			_ = rec.SetDetails(context.WithoutCancel(ctx), ev.TxnID, *ev.Detail) // best effort: never blocks the payment decision
+		}
 	}
 	switch ev.Kind {
 	case ports.PayEventSuccess:
