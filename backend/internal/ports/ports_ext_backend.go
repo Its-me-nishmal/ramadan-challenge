@@ -25,6 +25,9 @@ type CreateMahalInput struct {
 }
 
 type UpdateMahalInput struct {
+	Name       *string
+	City       *string
+	State      *string
 	AdminPhone *string
 	AdminName  *string
 	Approved   *bool

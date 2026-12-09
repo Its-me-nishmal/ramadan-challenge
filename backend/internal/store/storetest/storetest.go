@@ -127,6 +127,15 @@ func (d *Directory) UpdateMahal(_ context.Context, id string, in ports.UpdateMah
 	if !ok {
 		return nil, ports.ErrNotFound
 	}
+	if in.Name != nil {
+		m.Name = *in.Name
+	}
+	if in.City != nil {
+		m.City = *in.City
+	}
+	if in.State != nil {
+		m.State = *in.State
+	}
 	if in.AdminPhone != nil {
 		phone := ports.Last10Digits(*in.AdminPhone)
 		m.AdminPhone = phone

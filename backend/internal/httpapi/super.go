@@ -473,6 +473,9 @@ func (s *Server) superUpdateMahal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
+		Name       *string `json:"name"`
+		City       *string `json:"city"`
+		State      *string `json:"state"`
 		AdminPhone *string `json:"admin_phone"`
 		AdminName  *string `json:"admin_name"`
 		Approved   *bool   `json:"approved"`
@@ -482,6 +485,22 @@ func (s *Server) superUpdateMahal(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in ports.UpdateMahalInput
+	if req.Name != nil {
+		n := strings.TrimSpace(*req.Name)
+		if n == "" || len(n) > 120 {
+			s.fail(w, r, invalid("name required (max 120 chars)"))
+			return
+		}
+		in.Name = &n
+	}
+	if req.City != nil {
+		c := strings.TrimSpace(*req.City)
+		in.City = &c
+	}
+	if req.State != nil {
+		st := strings.TrimSpace(*req.State)
+		in.State = &st
+	}
 	if req.AdminPhone != nil {
 		p := ports.Last10Digits(*req.AdminPhone)
 		if p == "" {

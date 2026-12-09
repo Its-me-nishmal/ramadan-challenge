@@ -84,7 +84,7 @@ export function Mahals() {
       <Sheet
         open={!!editing}
         onOpenChange={(o) => { if (!o) setEditing(null) }}
-        title={ml ? 'മഹല്ല് അഡ്മിൻ മാറ്റുക' : 'Edit Mahal Admin'}
+        title={ml ? 'മഹല്ല് മാറ്റുക' : 'Edit Mahal'}
         closeLabel={t('common.close')}
         className="max-w-lg"
       >
@@ -174,6 +174,9 @@ function CreateMahalForm({ onDone }: { onDone: () => void }) {
 function EditMahalForm({ mahal, onDone }: { mahal: Mahal; onDone: () => void }) {
   const { t, lang } = useI18n()
   const ml = lang === 'ml'
+  const [name, setName] = useState(mahal.name ?? '')
+  const [city, setCity] = useState(mahal.city ?? '')
+  const [state, setState] = useState(mahal.state ?? '')
   const [adminName, setAdminName] = useState(mahal.admin_name ?? '')
   const [adminPhone, setAdminPhone] = useState(mahal.admin_phone ?? '')
   const [approved, setApproved] = useState(mahal.approved ?? true)
@@ -182,12 +185,15 @@ function EditMahalForm({ mahal, onDone }: { mahal: Mahal; onDone: () => void }) 
   const save = useMutation({
     mutationFn: () => {
       const digits = adminPhone.replace(/\D/g, '')
-      if (digits.length < 10) {
+      if (digits && digits.length < 10) {
         throw new Error(ml ? '10 അക്ക മൊബൈൽ നമ്പർ നൽകുക' : 'Enter a valid 10-digit mobile number')
       }
       return authed.super.updateMahal(mahal.id, {
+        name: name.trim(),
+        city: city.trim(),
+        state: state.trim(),
         admin_name: adminName.trim(),
-        admin_phone: digits.slice(-10),
+        ...(digits ? { admin_phone: digits.slice(-10) } : {}),
         approved,
       })
     },
@@ -200,12 +206,19 @@ function EditMahalForm({ mahal, onDone }: { mahal: Mahal; onDone: () => void }) 
 
   return (
     <form className="space-y-3 pb-4" onSubmit={(e) => { e.preventDefault(); setErr(''); save.mutate() }}>
-      <div className="rounded-md bg-surface-2 px-3 py-2 text-sm">
-        <p className="font-medium">{mahal.name}</p>
-        <p className="num text-xs text-muted">{mahal.city}, {mahal.state} · {mahal.id}</p>
+      <Field label={ml ? 'മഹല്ലിന്റെ പേര്' : 'Mahal Name'}>
+        {(p) => <Input {...fp(p)} value={name} onChange={(e) => setName(e.target.value)} required />}
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label={ml ? 'നഗരം' : 'City'}>
+          {(p) => <Input {...fp(p)} value={city} onChange={(e) => setCity(e.target.value)} />}
+        </Field>
+        <Field label={ml ? 'സംസ്ഥാനം' : 'State'}>
+          {(p) => <Input {...fp(p)} value={state} onChange={(e) => setState(e.target.value)} placeholder="KL" />}
+        </Field>
       </div>
       <Field label={ml ? 'അഡ്മിൻ പേര്' : 'Admin Name'}>
-        {(p) => <Input {...fp(p)} value={adminName} onChange={(e) => setAdminName(e.target.value)} required />}
+        {(p) => <Input {...fp(p)} value={adminName} onChange={(e) => setAdminName(e.target.value)} />}
       </Field>
       <Field label={ml ? 'അഡ്മിൻ മൊബൈൽ നമ്പർ' : 'Admin Mobile Number'}>
         {(p) => (
@@ -217,7 +230,6 @@ function EditMahalForm({ mahal, onDone }: { mahal: Mahal; onDone: () => void }) 
             className="num"
             value={adminPhone}
             onChange={(e) => setAdminPhone(e.target.value)}
-            required
           />
         )}
       </Field>

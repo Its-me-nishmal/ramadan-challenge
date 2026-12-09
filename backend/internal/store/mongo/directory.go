@@ -147,6 +147,15 @@ func (d *MahalDirectory) CreateMahal(ctx context.Context, in ports.CreateMahalIn
 
 func (d *MahalDirectory) UpdateMahal(ctx context.Context, id string, in ports.UpdateMahalInput) (*domain.MahalRef, error) {
 	set := bson.M{}
+	if in.Name != nil {
+		set["name"] = *in.Name
+	}
+	if in.City != nil {
+		set["city"] = *in.City
+	}
+	if in.State != nil {
+		set["state"] = *in.State
+	}
 	if in.AdminPhone != nil {
 		phone := ports.Last10Digits(*in.AdminPhone)
 		set["admin_phone"] = phone

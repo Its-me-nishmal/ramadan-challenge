@@ -38,7 +38,7 @@ export interface Mahal {
   updated_at?: string
 }
 export interface CreateMahalInput { name: string; city: string; state: string; admin_phone: string; admin_name: string }
-export interface UpdateMahalInput { admin_phone?: string; admin_name?: string; approved?: boolean }
+export interface UpdateMahalInput { name?: string; city?: string; state?: string; admin_phone?: string; admin_name?: string; approved?: boolean }
 
 export interface CashOrderBody { product_id: string; qty: number; buyer_name: string; buyer_phone: string; amount_paise: number; client_ts: string }
 
