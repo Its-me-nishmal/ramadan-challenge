@@ -980,3 +980,25 @@ func TestOnPaymentRecordsDetailsAndMahal(t *testing.T) {
 		t.Fatalf("details not stored: %+v err=%v", p, err)
 	}
 }
+
+func TestDuplicateSuccessDoesNotTouchFirstPayment(t *testing.T) {
+	e := newEnv(t, 10, 10)
+	res, err := e.create(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ev := func(id, ref, bank string) ports.PaymentEvent {
+		return ports.PaymentEvent{TxnID: res.Payment.TxnID, EventID: id, Kind: ports.PayEventSuccess, AmountPaise: res.Payment.AmountPaise,
+			PayURef: ref, Detail: &domain.PaymentDetails{Method: "upi_qr", BankRef: bank}}
+	}
+	must(t, e.svc.Orders.OnPayment(e.ctx, ev("a", "m1", "b1")))
+	must(t, e.svc.Orders.OnPayment(e.ctx, ev("b", "m2", "b2")))
+	p, err := e.st.Payments.ByTxnID(e.ctx, res.Payment.TxnID)
+	if err != nil || p.PayURef != "m1" || p.Detail == nil || p.Detail.BankRef != "b1" || p.Status != domain.PaymentSuccess {
+		t.Fatalf("first payment must stay intact: %+v err=%v", p, err)
+	}
+	o, _ := e.st.Orders.ByID(e.ctx, res.Order.ID)
+	if o.Status != domain.OrderPaid {
+		t.Fatalf("order status %s", o.Status)
+	}
+}

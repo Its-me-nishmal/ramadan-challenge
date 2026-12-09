@@ -246,6 +246,11 @@ func (s *OrderSvc) OnPayment(ctx context.Context, ev ports.PaymentEvent) (retErr
 	if err != nil {
 		return err
 	}
+	if ev.Kind == ports.PayEventSuccess && pay.Status == domain.PaymentSuccess && pay.PayURef != "" && ev.PayURef != "" && ev.PayURef != pay.PayURef {
+		// Same txnid, second gateway reference: the buyer was charged twice. Never overwrite the first payment's details.
+		s.onDuplicatePayment(ctx, o, pay, ev)
+		return nil
+	}
 	if ev.Detail != nil && (ev.Kind == ports.PayEventSuccess || ev.Kind == ports.PayEventFailed) {
 		if rec, ok := c.st.Payments.(ports.PaymentDetailsRecorder); ok {
 			_ = rec.SetDetails(context.WithoutCancel(ctx), ev.TxnID, *ev.Detail) // best effort: never blocks the payment decision
@@ -708,4 +713,17 @@ func (s *OrderSvc) Reconcile(ctx context.Context, olderThan time.Duration) (int,
 		}
 	}
 	return n, nil
+}
+
+// onDuplicatePayment flags a second successful charge against an already-paid transaction.
+// Money was taken twice, so it is audited and alerted for a manual refund; ledger and stock stay untouched.
+func (s *OrderSvc) onDuplicatePayment(ctx context.Context, o *domain.Order, pay *domain.Payment, ev ports.PaymentEvent) {
+	c := s.c
+	after := map[string]any{"order_id": o.ID, "txnid": pay.TxnID, "first_payu_ref": pay.PayURef, "duplicate_payu_ref": ev.PayURef, "amount_paise": ev.AmountPaise}
+	if ev.Detail != nil {
+		after["method"] = ev.Detail.Method
+		after["bank_ref"] = ev.Detail.BankRef
+	}
+	c.audit(ctx, ports.Actor{Role: ports.RolePublic}, "payment.duplicate", "payment:"+pay.TxnID, nil, after)
+	c.alert(o.MahalID, "duplicate_payment", fmt.Sprintf("order %s was charged twice (txn %s, refs %s and %s); refund the second payment", o.ID, pay.TxnID, pay.PayURef, ev.PayURef))
 }
