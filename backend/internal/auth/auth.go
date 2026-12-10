@@ -3,8 +3,11 @@ package auth
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
+	"time"
 
 	"ramadanchallenge/internal/domain"
 	"ramadanchallenge/internal/ports"
@@ -38,6 +41,41 @@ type Authenticator struct {
 	AdminPhones AdminPhoneResolver
 	Volunteers  ports.VolunteerRepo
 	DevBypass   bool // caller must already have checked ENV != production
+	Log         *slog.Logger
+	seen        sync.Map // role|uid -> time of last "granted" log (throttle)
+}
+
+// WithLogger enables auth diagnostics (token failures, role decisions). Never logs tokens.
+func (a *Authenticator) WithLogger(l *slog.Logger) *Authenticator {
+	a.Log = l
+	return a
+}
+
+// MaskPhone keeps only the country prefix hint and last 4 digits: "+91******4567".
+func MaskPhone(p string) string {
+	if len(p) <= 4 {
+		return "****"
+	}
+	return strings.Repeat("*", len(p)-4) + p[len(p)-4:]
+}
+
+func (a *Authenticator) logf(level slog.Level, msg string, args ...any) {
+	if a.Log != nil {
+		a.Log.Log(context.Background(), level, msg, args...)
+	}
+}
+
+// logGranted logs a role grant at most once per 10 minutes per (role, uid).
+func (a *Authenticator) logGranted(role ports.Role, id *Identity) {
+	if a.Log == nil {
+		return
+	}
+	k := string(role) + "|" + id.UID
+	if t, ok := a.seen.Load(k); ok && time.Since(t.(time.Time)) < 10*time.Minute {
+		return
+	}
+	a.seen.Store(k, time.Now())
+	a.logf(slog.LevelInfo, "auth: role granted", "role", role, "uid", id.UID, "phone", MaskPhone(id.Phone))
 }
 
 // NewAuthenticator builds one. devBypass is honoured only if production is false.
@@ -110,11 +148,18 @@ func (a *Authenticator) Authenticate(r *http.Request, allowQuery bool) (*Identit
 		tok = r.URL.Query().Get("access_token")
 	}
 	if tok == "" || a.Verifier == nil {
+		if tok == "" && r.Header.Get("Authorization") != "" {
+			a.logf(slog.LevelWarn, "auth: empty bearer token")
+		}
 		return nil, ErrUnauthenticated
 	}
 	t, err := a.Verifier.Verify(r.Context(), tok)
 	if err != nil {
+		a.logf(slog.LevelWarn, "auth: firebase token rejected", "reason", err.Error())
 		return nil, ErrUnauthenticated
+	}
+	if t.Phone == "" {
+		a.logf(slog.LevelWarn, "auth: token has no phone_number claim", "uid", t.UID)
 	}
 	return &Identity{UID: t.UID, Phone: t.Phone}, nil
 }
@@ -122,6 +167,20 @@ func (a *Authenticator) Authenticate(r *http.Request, allowQuery bool) (*Identit
 // Resolve turns an identity into an Actor for the wanted role. ErrForbidden if the identity lacks it.
 // Infrastructure errors from directories are returned as-is.
 func (a *Authenticator) Resolve(ctx context.Context, id *Identity, want ports.Role) (ports.Actor, error) {
+	act, err := a.resolve(ctx, id, want)
+	switch {
+	case err == nil:
+		a.logGranted(want, id)
+	case errors.Is(err, ErrForbidden):
+		// A mahal admin hitting a super route (or vice versa) is expected: debug only.
+		a.logf(slog.LevelDebug, "auth: role denied", "role", want, "uid", id.UID, "phone", MaskPhone(id.Phone))
+	default:
+		a.logf(slog.LevelError, "auth: role lookup failed", "role", want, "uid", id.UID, "err", err.Error())
+	}
+	return act, err
+}
+
+func (a *Authenticator) resolve(ctx context.Context, id *Identity, want ports.Role) (ports.Actor, error) {
 	if id.Dev {
 		d := id.DevActor
 		if d.Role != want {

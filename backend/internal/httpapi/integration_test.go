@@ -805,8 +805,9 @@ func TestAccessTokenAndDevParamsNeverLogged(t *testing.T) {
 			t.Fatalf("secret %q reached the logs:\n%s", s, logs)
 		}
 	}
-	if !strings.Contains(logs, "/v1/admin/stream") {
-		t.Fatalf("access log missing:\n%s", logs)
+	// Access logs (method/path/ip) are intentionally off; only errors and auth diagnostics are logged.
+	if strings.Contains(logs, "/v1/admin/stream") {
+		t.Fatalf("request paths must not be logged:\n%s", logs)
 	}
 }
 

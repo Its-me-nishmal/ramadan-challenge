@@ -74,14 +74,15 @@ func (s *Server) requestID(next http.Handler) http.Handler {
 	})
 }
 
+// logging wraps the writer so handlers/recoverer can see the status. Access logs (method/path/ip) are
+// intentionally NOT written: only errors and auth diagnostics are logged.
 func (s *Server) logging(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
 		sw := &statusWriter{ResponseWriter: w, status: 200}
 		next.ServeHTTP(sw, r)
-		// access_token must never reach logs: log the path only, not the query.
-		s.Log.Info("http", "request_id", reqIDFrom(r.Context()), "method", r.Method, "path", r.URL.Path,
-			"status", sw.status, "dur_ms", time.Since(start).Milliseconds(), "ip", s.clientIP(r))
+		if sw.status >= 500 {
+			s.Log.Error("http 5xx", "request_id", reqIDFrom(r.Context()), "status", sw.status)
+		}
 	})
 }
 

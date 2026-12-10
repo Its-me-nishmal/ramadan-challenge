@@ -111,7 +111,7 @@ func run(log *slog.Logger) error {
 		return errors.New("mahal directory lacks ResolveAdminByPhone (ports.AdminByPhone)")
 	}
 	authn := auth.NewAuthenticator(verifier, cfg.SuperAdminUIDs, phones, st.Volunteers, cfg.Production(), cfg.AuthDevBypass).
-		WithSuperPhones(cfg.SuperAdminPhones)
+		WithSuperPhones(cfg.SuperAdminPhones).WithLogger(log)
 
 	rec := &payments.Reconciler{Payments: st.Payments, Gateway: gw, Orders: svc.Orders, Log: log}
 	go rec.Run(ctx)
