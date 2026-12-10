@@ -11,6 +11,7 @@ import type { StaffRole } from '@/lib/authed-types'
 import { DEV_AUTH, FIREBASE_CONFIGURED, initAuth, normalizePhone10, signInDevPhone, useAuth } from './store'
 import { Glyph } from './icons'
 import { Menu } from './Menu'
+import { BLOCKED_SECONDS, RESEND_SECONDS, isOtpBlocked, otpErrorKey, useResendTimer } from './otp'
 
 /** Spread for Field render-prop args onto Input/Select without leaking unknown DOM props. */
 export const fp = (p: { id: string; describedBy: string | undefined; invalid: boolean }) => ({ id: p.id, 'aria-describedby': p.describedBy, 'aria-invalid': p.invalid || undefined })
@@ -173,10 +174,13 @@ function PhoneOtp({ title }: { title: string }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [box, setBox] = useState<HTMLDivElement | null>(null)
+  const timer = useResendTimer()
 
   const send = async () => {
     const digits = normalizePhone10(phone)
     if (digits.length !== 10) { setErr(t('co.err.phone')); return }
+    const wait = timer.left(digits)
+    if (wait > 0) { setErr(t('otp.wait', { s: wait })); return }
     setBusy(true); setErr('')
     try {
       if (DEV_AUTH) {
@@ -187,10 +191,12 @@ function PhoneOtp({ title }: { title: string }) {
         if (!box) return
         const fb = await import('./firebase')
         await fb.sendOtp(phone, box)
+        timer.start(digits, RESEND_SECONDS)
         setStep('code')
       }
     } catch (e) {
-      setErr(e instanceof Error ? e.message : t('common.error'))
+      if (!DEV_AUTH) { if (isOtpBlocked(e)) timer.start(digits, BLOCKED_SECONDS); setErr(t(otpErrorKey(e) as never)) }
+      else setErr(e instanceof Error ? e.message : t('common.error'))
     } finally {
       setBusy(false)
     }
@@ -208,7 +214,7 @@ function PhoneOtp({ title }: { title: string }) {
         await fb.confirmOtp(code.trim())
       }
     } catch (e) {
-      setErr(e instanceof ApiError && e.status >= 400 && e.status < 500 ? t('st.otp_wrong') : (e instanceof Error ? e.message : t('st.otp_wrong')))
+      setErr(e instanceof ApiError && e.status >= 400 && e.status < 500 ? t('st.otp_wrong') : t(otpErrorKey(e) as never))
     } finally {
       setBusy(false)
     }
@@ -235,6 +241,7 @@ function PhoneOtp({ title }: { title: string }) {
           </div>
         )}
         <Button type="submit" size="lg" className="w-full" loading={busy}>{step === 'phone' ? t('st.send_otp') : t('st.verify_otp')}</Button>
+        {step === 'code' && (() => { const w = timer.left(normalizePhone10(phone)); return <Button type="button" variant="secondary" className="w-full" disabled={w > 0 || busy} onClick={() => void send()}>{w > 0 ? t('otp.resend_in', { s: w }) : t('otp.resend')}</Button> })()}
         {step === 'code' && <Button type="button" variant="ghost" className="w-full" onClick={() => { setStep('phone'); setCode(''); setErr(''); setDevOtp('') }}>{t('st.change_phone')}</Button>}
       </form>
       <div ref={setBox} />
