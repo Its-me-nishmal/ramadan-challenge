@@ -3,14 +3,39 @@ package httpapi
 import (
 	"net/http"
 	"net/url"
+	"os"
+	"runtime/debug"
 	"strings"
 
 	"ramadanchallenge/internal/payments"
 	"ramadanchallenge/internal/ports"
 )
 
+// buildVersion is the deployed git commit: Render sets RENDER_GIT_COMMIT at runtime; otherwise the VCS
+// revision embedded by `go build` (when built inside a git checkout); else "dev".
+var buildVersion = func() string {
+	if v := os.Getenv("RENDER_GIT_COMMIT"); v != "" {
+		return shortSHA(v)
+	}
+	if bi, ok := debug.ReadBuildInfo(); ok {
+		for _, kv := range bi.Settings {
+			if kv.Key == "vcs.revision" && kv.Value != "" {
+				return shortSHA(kv.Value)
+			}
+		}
+	}
+	return "dev"
+}()
+
+func shortSHA(v string) string {
+	if len(v) > 7 {
+		return v[:7]
+	}
+	return v
+}
+
 func (s *Server) healthz(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, 200, map[string]any{"ok": true, "time": s.Now().UTC()})
+	writeJSON(w, 200, map[string]any{"ok": true, "version": buildVersion, "time": s.Now().UTC()})
 }
 
 func (s *Server) getCampaign(w http.ResponseWriter, r *http.Request) {
