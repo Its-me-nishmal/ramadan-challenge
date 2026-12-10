@@ -30,7 +30,8 @@ export default function VolunteerRefRoute() {
       </div>
     )
   }
-  const slug = c ?? q.data?.campaign_slug
+  if (q.isLoading) return <CampaignSkeleton />
+  const slug = q.data?.campaign_slug ?? c // the ref knows its campaign; ?c= is only a hint (old links carry a stale one)
   if (!slug) return q.isLoading ? <CampaignSkeleton /> : <p className="py-24 text-center text-muted">{t('camp.not_found')}</p>
   return <CampaignPage slug={slug} refCode={ref} volunteerName={q.data?.volunteer_name} />
 }

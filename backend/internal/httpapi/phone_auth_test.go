@@ -230,6 +230,9 @@ func TestVolunteerRegistrationAndApproval(t *testing.T) {
 	}
 	var meRes volunteerMeResp
 	_ = json.Unmarshal(b, &meRes)
+	if meRes.CampaignSlug != "demo" {
+		t.Fatalf("expected campaign_slug demo, got %q", meRes.CampaignSlug)
+	}
 	if meRes.Volunteer == nil || meRes.Volunteer.Status != "pending" {
 		t.Fatalf("expected volunteer status pending, got %+v", meRes.Volunteer)
 	}

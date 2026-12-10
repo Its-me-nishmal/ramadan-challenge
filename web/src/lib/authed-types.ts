@@ -21,7 +21,7 @@ export interface OtpVerifyResult {
 }
 
 export interface Volunteer { id: string; campaign_id: string; name: string; phone: string; ref_code: string; status: string; created_at: string }
-export interface VolunteerMe { volunteer: Volunteer; rank: number; packs: number; amount_paise: number; orders: number; cash_pending: number }
+export interface VolunteerMe { volunteer: Volunteer; rank: number; packs: number; amount_paise: number; orders: number; cash_pending: number; campaign_slug?: string }
 export interface VolunteerSettings { volunteer_reg_open: boolean; auto_approve_volunteers: boolean }
 export interface AdminVolunteer extends Volunteer { packs?: number }
 export interface AdminVolunteersView { settings: VolunteerSettings; volunteers: AdminVolunteer[] }

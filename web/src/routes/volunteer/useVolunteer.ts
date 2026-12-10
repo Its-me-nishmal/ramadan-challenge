@@ -18,9 +18,11 @@ export const saveSlug = (s: string) => { try { localStorage.setItem(SLUG_KEY, s)
 export function useVolunteer() {
   const { t } = useI18n()
   const qc = useQueryClient()
-  const [slug, setSlugState] = useState(defaultSlug)
+  const [slugPick, setSlugState] = useState(defaultSlug)
   const [rankDir, setRankDir] = useState<0 | 1 | -1>(0)
   const query = useQuery({ queryKey: ['vol-me'], queryFn: authed.volunteer.me, retry: false, staleTime: 10_000 })
+  // The volunteer's own campaign (from the server) always wins over the build/local default.
+  const slug = query.data?.campaign_slug || slugPick
   const refetch = useCallback(() => void qc.invalidateQueries({ queryKey: ['vol-me'] }), [qc])
   const mode = useAuthedSSE({
     path: query.data ? '/volunteers/stream' : null,

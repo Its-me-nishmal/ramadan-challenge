@@ -128,6 +128,8 @@ type volunteerMeResp struct {
 	AmountPaise domain.Paise      `json:"amount_paise"`
 	Orders      int               `json:"orders"`
 	CashPending int               `json:"cash_pending"`
+	// CampaignSlug is the volunteer's own campaign: the web app must use it (not a build/local default) for links, stream and cash orders.
+	CampaignSlug string `json:"campaign_slug"`
 }
 
 func (s *Server) volunteerProfile(ctx context.Context, a ports.Actor) (*volunteerMeResp, error) {
@@ -136,6 +138,9 @@ func (s *Server) volunteerProfile(ctx context.Context, a ports.Actor) (*voluntee
 		return nil, err
 	}
 	out := &volunteerMeResp{Volunteer: v}
+	if c, err := s.Store.Campaigns.ByID(ctx, v.CampaignID); err == nil {
+		out.CampaignSlug = c.Slug
+	}
 	rows, err := s.Store.Volunteers.Leaderboard(ctx, v.CampaignID, 1000)
 	if err != nil {
 		return nil, err
