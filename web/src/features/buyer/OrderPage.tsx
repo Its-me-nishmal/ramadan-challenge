@@ -1,10 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button, Icon, Skeleton, toast, type IconName } from '@/ui'
 import { useI18n, type Key } from '@/lib/i18n'
 import { useOrderStream } from '@/lib/sse'
 import type { OrderStatus } from '@/lib/types'
 import { LiveChip } from './LiveBits'
+import { OrderShareSheet } from './OrderShareSheet'
 import { ApiError } from '@/lib/api'
 import { lastCampaignSlug } from '@/lib/orderTokens'
 import { savedMahal } from '@/lib/mahal'
@@ -33,6 +34,7 @@ export function OrderPage({ orderId, token }: { orderId: string; token?: string 
   const { order, error, mode, refetch } = useOrderStream(orderId, token)
   const navigate = useNavigate()
   const prev = useRef<OrderStatus | null>(null)
+  const [shareOpen, setShareOpen] = useState(false)
   useEffect(() => {
     if (!order) return
     if (prev.current && prev.current !== order.status) { if (['payment_failed', 'cancelled', 'disputed'].includes(order.status)) haptic.error(); else haptic.success() }
@@ -142,9 +144,12 @@ export function OrderPage({ orderId, token }: { orderId: string; token?: string 
         {order.receipt_no && (order.receipt_url
           ? <a className="num text-sm font-medium text-primary underline-offset-2 hover:underline" href={order.receipt_url} target="_blank" rel="noreferrer">#{order.receipt_no}</a>
           : <span className="num text-sm text-muted">#{order.receipt_no}</span>)}
-        <a href={waUrl} target="_blank" rel="noreferrer" className="block w-full">
-          <Button size="lg" className="w-full shadow-card"><Icon name="share" size={20} />{t('ord.share_whatsapp')}</Button>
-        </a>
+        {idx >= 0 && !failed
+          ? <Button size="lg" className="w-full shadow-card" onClick={() => { haptic.light(); setShareOpen(true) }}><Icon name="share" size={20} />{t('ord.share_whatsapp')}</Button>
+          : <a href={waUrl} target="_blank" rel="noreferrer" className="block w-full">
+            <Button size="lg" className="w-full shadow-card"><Icon name="share" size={20} />{t('ord.share_whatsapp')}</Button>
+          </a>}
+        {idx >= 0 && !failed && <OrderShareSheet order={order} open={shareOpen} onOpenChange={setShareOpen} />}
         <Button variant="ghost" onClick={shareOrder} className="text-muted"><Icon name="share" size={18} />{t('ord.share_order')}</Button>
       </div>
     </div>
