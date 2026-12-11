@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register'
 import './styles/index.css'
 import { router } from './router'
 import { I18nProvider } from './lib/i18n'
+import { watchDeploys } from './lib/updater'
 import { countVisit, initKeyboardAssist } from './lib/native'
 
 const qc = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, networkMode: 'offlineFirst' } } })
@@ -24,6 +25,7 @@ const updateSW = registerSW({
   },
   onRegisteredSW(_url, reg) {
     if (!reg) return
+    watchDeploys(reg)
     let last = Date.now()
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - last > 60_000) { last = Date.now(); void reg.update().catch(() => {}) } })
     setInterval(() => void reg.update().catch(() => {}), 30 * 60_000)

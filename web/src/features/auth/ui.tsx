@@ -11,6 +11,7 @@ import type { StaffRole } from '@/lib/authed-types'
 import { DEV_AUTH, FIREBASE_CONFIGURED, initAuth, normalizePhone10, signInDevPhone, useAuth } from './store'
 import { Glyph } from './icons'
 import { Menu } from './Menu'
+import { useWebOtp } from './webotp'
 import { BLOCKED_SECONDS, RESEND_SECONDS, isOtpBlocked, otpErrorKey, useResendTimer } from './otp'
 
 /** Spread for Field render-prop args onto Input/Select without leaking unknown DOM props. */
@@ -175,6 +176,13 @@ function PhoneOtp({ title }: { title: string }) {
   const [err, setErr] = useState('')
   const [box, setBox] = useState<HTMLDivElement | null>(null)
   const timer = useResendTimer()
+  const codeRef = useRef<HTMLInputElement>(null)
+  const busyRef = useRef(false)
+
+  // Move focus to the code box as soon as it appears (after the slide-in settles).
+  useEffect(() => { if (step === 'code') { const id = setTimeout(() => codeRef.current?.focus(), 60); return () => clearTimeout(id) } }, [step])
+  // Auto-read the SMS (WebOTP) and submit.
+  useWebOtp(step === 'code' && !DEV_AUTH, (c) => { setCode(c); void verify(c) })
 
   const send = async () => {
     const digits = normalizePhone10(phone)
@@ -202,20 +210,26 @@ function PhoneOtp({ title }: { title: string }) {
     }
   }
 
-  const verify = async () => {
+  const verify = async (value = code) => {
+    const c = value.replace(/\D/g, '')
+    if (busyRef.current || c.length !== 6) return
+    busyRef.current = true
     setBusy(true); setErr('')
     try {
       if (DEV_AUTH) {
         const digits = normalizePhone10(phone)
-        const res = await authed.auth.verifyOtp(digits, code.trim())
+        const res = await authed.auth.verifyOtp(digits, c)
         signInDevPhone(res.phone || digits, res.role ?? null)
       } else {
         const fb = await import('./firebase')
-        await fb.confirmOtp(code.trim())
+        await fb.confirmOtp(c)
       }
     } catch (e) {
       setErr(e instanceof ApiError && e.status >= 400 && e.status < 500 ? t('st.otp_wrong') : t(otpErrorKey(e) as never))
+      setCode('')
+      setTimeout(() => codeRef.current?.focus(), 0)
     } finally {
+      busyRef.current = false
       setBusy(false)
     }
   }
@@ -226,7 +240,7 @@ function PhoneOtp({ title }: { title: string }) {
       <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void (step === 'phone' ? send() : verify()) }}>
         {step === 'phone' ? (
           <Field label={t('st.phone')} error={err}>
-            {(p) => <Input {...fp(p)} type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98470 00000" required />}
+            {(p) => <Input {...fp(p)} type="tel" inputMode="tel" autoComplete="tel" autoFocus value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="98470 00000" required />}
           </Field>
         ) : (
           <div className="space-y-2">
@@ -236,7 +250,7 @@ function PhoneOtp({ title }: { title: string }) {
               </p>
             )}
             <Field label={t('st.otp')} error={err}>
-              {(p) => <Input {...fp(p)} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} className="num text-center text-2xl tracking-[0.4em]" required />}
+              {(p) => <Input {...fp(p)} ref={codeRef} type="text" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" enterKeyHint="done" maxLength={6} value={code} onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); if (err) setErr(''); if (v.length === 6) void verify(v) }} className="num otp-box text-center text-2xl tracking-[0.4em]" required />}
             </Field>
           </div>
         )}

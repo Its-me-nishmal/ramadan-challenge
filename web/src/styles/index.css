@@ -230,3 +230,30 @@ details[open] > summary .chev { transform: none; }
 [data-accent='blue'] { --primary: light-dark(oklch(0.4 0.09 250), oklch(0.52 0.14 250)); --primary-hover: light-dark(oklch(0.34 0.085 250), oklch(0.57 0.14 250)); --accent: var(--primary); --primary-soft: light-dark(oklch(0.945 0.035 250), oklch(0.25 0.05 250)); --accent-soft: var(--primary-soft); --ring: oklch(0.62 0.15 250); }
 [data-accent='plum'] { --primary: light-dark(oklch(0.4 0.09 330), oklch(0.52 0.14 330)); --primary-hover: light-dark(oklch(0.34 0.085 330), oklch(0.57 0.14 330)); --accent: var(--primary); --primary-soft: light-dark(oklch(0.945 0.035 330), oklch(0.25 0.05 330)); --accent-soft: var(--primary-soft); --ring: oklch(0.62 0.15 330); }
 [data-accent='maroon'] { --primary: light-dark(oklch(0.4 0.09 20), oklch(0.52 0.14 20)); --primary-hover: light-dark(oklch(0.34 0.085 20), oklch(0.57 0.14 20)); --accent: var(--primary); --primary-soft: light-dark(oklch(0.945 0.035 20), oklch(0.25 0.05 20)); --accent-soft: var(--primary-soft); --ring: oklch(0.62 0.15 20); }
+
+
+/* ---- Micro animations (CSS only; all disabled by the reduced-motion block above) ---- */
+@keyframes rc-shake { 0%, 100% { translate: 0 } 20% { translate: -5px } 40% { translate: 5px } 60% { translate: -3px } 80% { translate: 3px } }
+@keyframes rc-ok { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 40%, transparent) } 100% { box-shadow: 0 0 0 10px transparent } }
+@keyframes rc-caret { 0%, 100% { opacity: 1 } 50% { opacity: 0.35 } }
+input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true'] { animation: rc-shake 340ms ease-in-out; }
+[role='alert'] { animation: rc-rise-in 220ms var(--ease) both; }
+.otp-box:focus { animation: rc-ok 700ms ease-out; }
+.otp-box:placeholder-shown { animation: none; }
+/* soft, staggered entrance for lists: add class "stagger" to a list container */
+@keyframes rc-stagger { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.stagger > * { animation: rc-stagger 320ms var(--ease) both; }
+.stagger > *:nth-child(1) { animation-delay: 0ms } .stagger > *:nth-child(2) { animation-delay: 40ms } .stagger > *:nth-child(3) { animation-delay: 80ms }
+.stagger > *:nth-child(4) { animation-delay: 120ms } .stagger > *:nth-child(5) { animation-delay: 160ms } .stagger > *:nth-child(6) { animation-delay: 200ms }
+.stagger > *:nth-child(n+7) { animation-delay: 240ms }
+/* press + hover feedback for tappable cards/links/chips */
+a, [role='tab'], [role='radio'], summary { transition: opacity 120ms, scale 150ms, background-color 150ms, color 150ms; }
+a:active, summary:active { scale: 0.985; }
+@media (hover: hover) { a:hover { opacity: 0.92; } }
+/* icons nudge when their button is pressed */
+button:active > svg, a:active > svg { transform: scale(0.9); }
+button > svg, a > svg { transition: transform 150ms var(--ease); }
+/* page content gentle fade when the route changes */
+main { animation: rc-fade-in 220ms ease-out both; }
+/* checkbox/switch thumb spring */
+[role='switch'] > span > span { transition-timing-function: var(--spring-badge); transition-duration: var(--spring-badge-d); }
