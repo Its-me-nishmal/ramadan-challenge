@@ -66,21 +66,24 @@ export function StaffShell({ title, mode, tabs, current = '', go, wide, children
   }, [base, current])
   const barRef = useRef<HTMLDivElement>(null)
   useEffect(() => { barRef.current?.querySelector<HTMLElement>('[aria-current=page]')?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [current])
+  const side = !!(wide && tabs)
+  const [slim, setSlim] = useState(() => { try { return localStorage.getItem('rc.side') === '1' } catch { return false } })
+  const toggleSlim = () => setSlim((v) => { try { localStorage.setItem('rc.side', v ? '0' : '1') } catch { /* ignore */ } return !v })
   const iconBtn = '!min-h-11 !min-w-11 !rounded-full !px-0 text-muted hover:text-fg'
   return (
     <div className={cn('min-h-dvh', tabs && 'pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0')}>
       <StaffChrome />
       <header className="no-print vt-header sticky top-0 z-20 border-b border-border bg-bg/85 pt-[env(safe-area-inset-top)] backdrop-blur">
-        <div className={cn('mx-auto flex h-14 items-center gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4', width)}>
+        <div className={cn('mx-auto flex h-14 items-center gap-2 px-3 min-[400px]:gap-3 min-[400px]:px-4', width, side && 'lg:max-w-none')}>
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary text-primary-fg" aria-hidden="true"><Icon name="moon" size={18} /></span>
           <h1 className="truncate text-base font-semibold">{title}</h1>
           {mode && <LiveDot mode={mode} />}
           {a.mode === 'dev' && <span className="rounded-sm border border-border px-1.5 text-[10px] font-bold uppercase tracking-wide text-muted">dev</span>}
           {tabs && (
-            <nav aria-label={title} className="ml-4 hidden gap-1 sm:flex">
+            <nav aria-label={title} className={cn('ml-4 hidden min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] sm:flex [&::-webkit-scrollbar]:hidden', side && 'lg:hidden')}>
               {tabs.map((tb) => (
                 <a key={tb.seg} href={link(tb)} onClick={nav(tb)} aria-current={tb.seg === current ? 'page' : undefined}
-                  className={cn('rounded-full px-4 py-1.5 text-sm font-medium transition-colors', tb.seg === current ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg')}>{tb.label}</a>
+                  className={cn('shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors', tb.seg === current ? 'bg-surface-2 text-fg' : 'text-muted hover:text-fg')}>{tb.label}</a>
               ))}
             </nav>
           )}
@@ -93,7 +96,25 @@ export function StaffShell({ title, mode, tabs, current = '', go, wide, children
           </div>
         </div>
       </header>
-      <div className={cn('mx-auto px-4 py-5', width)}>{children}</div>
+      <div className={cn(side && 'lg:flex')}>
+        {side && (
+          <aside className={cn('no-print sticky top-14 hidden h-[calc(100dvh-3.5rem)] shrink-0 flex-col gap-1 overflow-y-auto border-r border-border bg-surface/60 p-2 transition-[width] duration-200 lg:flex', slim ? 'w-[4.5rem]' : 'w-56')}>
+            <nav aria-label={title} className="flex flex-1 flex-col gap-1">
+              {tabs!.map((tb) => (
+                <a key={tb.seg} href={link(tb)} onClick={nav(tb)} title={tb.label} aria-current={tb.seg === current ? 'page' : undefined}
+                  className={cn('flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors', slim && 'justify-center px-0', tb.seg === current ? 'bg-primary-soft text-primary' : 'text-muted hover:bg-surface-2 hover:text-fg')}>
+                  <span className="shrink-0">{tb.icon}</span>{!slim && <span className="truncate">{tb.label}</span>}<span className="sr-only">{slim ? tb.label : ''}</span>
+                </a>
+              ))}
+            </nav>
+            <button type="button" onClick={toggleSlim} aria-label={slim ? 'Expand sidebar' : 'Collapse sidebar'} aria-pressed={slim}
+              className="flex min-h-11 items-center justify-center gap-2 rounded-xl text-xs font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg">
+              <Icon name="chevron" size={18} className={slim ? '-rotate-90' : 'rotate-90'} />{!slim && <span>{lang === 'ml' ? 'ചുരുക്കുക' : 'Collapse'}</span>}
+            </button>
+          </aside>
+        )}
+        <div className="min-w-0 flex-1"><div className={cn('mx-auto px-4 py-5 lg:px-6', width)}>{children}</div></div>
+      </div>
       {tabs && (
         <nav aria-label={title} className="no-print vt-tabbar fixed inset-x-0 bottom-0 z-20 select-none border-t border-border bg-surface/95 pt-1 backdrop-blur sm:hidden" style={{ paddingBottom: 'max(6px, env(safe-area-inset-bottom))' }}>
           <div ref={barRef} className="relative mx-auto flex max-w-[30rem] overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
