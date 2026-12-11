@@ -257,3 +257,7 @@ button > svg, a > svg { transition: transform 150ms var(--ease); }
 main { animation: rc-fade-in 220ms ease-out both; }
 /* checkbox/switch thumb spring */
 [role='switch'] > span > span { transition-timing-function: var(--spring-badge); transition-duration: var(--spring-badge-d); }
+
+.credit { animation: rc-rise-in 400ms var(--ease) 300ms both; }
+.credit a > svg { transition: transform 150ms var(--ease); }
+.credit a:hover > svg { transform: translate(1px, -1px); }

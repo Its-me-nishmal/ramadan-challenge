@@ -44,6 +44,12 @@ export function Root() {
             {!standalone && <InstallButton />}
           </div>
           {/^\/c\/[^/]+$/.test(path) && <div className="mt-1"><LeaveMahal /></div>}
+          <p className="credit mt-2 flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[0.6875rem] text-muted/80">
+            <span>{t('dev.built')}</span>
+            <a href="https://rayan-portal.vercel.app/#developer" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-0.5 font-semibold text-primary underline-offset-2 hover:underline">{t('dev.name')}<Icon name="share" size={12} /></a>
+            <span aria-hidden="true">·</span>
+            <a href="https://rayan-portal.vercel.app/" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline-offset-2 hover:underline">{t('dev.portfolio')}</a>
+          </p>
         </footer>
       )}
       <Toaster closeLabel={t('common.close')} />
