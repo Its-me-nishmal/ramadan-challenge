@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Icon, Segmented } from '@/ui'
 import { useI18n } from '@/lib/i18n'
 import { groupIN } from '@/lib/format'
@@ -78,6 +79,10 @@ export function Leaderboard({ snap }: { snap: CampaignSnapshot }) {
           )}
         </div>
         <List rows={rows} kind={k} />
+        <Link to="/c/$slug/top" params={{ slug: snap.campaign.slug }} search={{ kind: k, period: p }}
+          className="flex min-h-11 items-center justify-center gap-1.5 rounded-full text-sm font-semibold text-primary hover:bg-primary-soft">
+          {t('lb.more')}<Icon name="chevronr" size={18} />
+        </Link>
       </div>
     </details>
   )

@@ -80,3 +80,8 @@ type BoardAgg interface {
 	// VolunteerPacks returns packs per volunteer id (sold statuses, volunteer_id set).
 	VolunteerPacks(ctx context.Context, campaignID string, since time.Time) (map[string]int, error)
 }
+
+// FullBoarder is implemented by the campaign service: the complete (uncapped) ranking of one public board.
+type FullBoarder interface {
+	FullBoard(ctx context.Context, campaignID, kind string, today bool) ([]LeaderRow, error)
+}

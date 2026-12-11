@@ -161,7 +161,8 @@ func (cc *campCache) boardAdd(o *domain.Order, qty int, volName string) {
 	}
 }
 
-func rankRows(m map[string]int, name func(string) string, hide func(string) bool) []ports.LeaderRow {
+// rankAll ranks every positive entry (no top-N cap): packs desc, then id asc for stable ties.
+func rankAll(m map[string]int, name func(string) string, hide func(string) bool) []ports.LeaderRow {
 	rows := make([]ports.LeaderRow, 0, len(m))
 	for id, n := range m {
 		if n > 0 && !hide(id) {
@@ -174,11 +175,72 @@ func rankRows(m map[string]int, name func(string) string, hide func(string) bool
 		}
 		return rows[i].VolunteerID < rows[j].VolunteerID
 	})
-	rows = topRows(rows, 10)
 	for i := range rows {
 		rows[i].Rank = i + 1
 	}
 	return rows
+}
+
+func rankRows(m map[string]int, name func(string) string, hide func(string) bool) []ports.LeaderRow {
+	rows := topRows(rankAll(m, name, hide), 10)
+	for i := range rows {
+		rows[i].Rank = i + 1
+	}
+	return rows
+}
+
+// FullBoard returns every ranked row of one public board (kind "vol" or "buy"), honouring campaign
+// board settings (disabled / hidden volunteers / buyers off). Buyers are first names only.
+func (s *CampaignSvc) FullBoard(ctx context.Context, campaignID, kind string, today bool) ([]ports.LeaderRow, error) {
+	c := s.c
+	if err := c.ensureCache(ctx, campaignID); err != nil {
+		return nil, err
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	cc := c.camps[campaignID]
+	cc.rollLocked(c.now())
+	if !cc.board.Enabled() {
+		return []ports.LeaderRow{}, nil
+	}
+	switch kind {
+	case "vol":
+		if !cc.board.ShowVolunteers() {
+			return []ports.LeaderRow{}, nil
+		}
+		m := make(map[string]int, len(cc.vols))
+		if today {
+			for id, n := range cc.volsToday {
+				m[id] = n
+			}
+		} else {
+			for id, v := range cc.vols {
+				m[id] = v.packs
+			}
+		}
+		name := func(id string) string {
+			if v := cc.vols[id]; v != nil {
+				return v.name
+			}
+			return ""
+		}
+		return rankAll(m, name, cc.board.IsHidden), nil
+	case "buy":
+		if !cc.board.ShowBuyers {
+			return []ports.LeaderRow{}, nil
+		}
+		m := make(map[string]int, len(cc.buyers))
+		for k, b := range cc.buyers {
+			if today {
+				m[k] = b.showToday
+			} else {
+				m[k] = b.showPacks
+			}
+		}
+		name := func(k string) string { return firstName(cc.buyers[k].name) }
+		return rankAll(m, name, func(string) bool { return false }), nil
+	}
+	return nil, fmt.Errorf("%w: kind must be vol or buy", ports.ErrInvalid)
 }
 
 // boardRows computes the four public boards honouring settings. Caller holds c.mu and has rolled.

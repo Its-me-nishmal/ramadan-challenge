@@ -612,6 +612,10 @@ func (s *OrderSvc) VerifyCash(ctx context.Context, a ports.Actor, cashID string)
 		return ports.ErrForbidden
 	}
 	entry, err := c.st.Cash.ByID(ctx, cashID)
+	if errors.Is(err, ports.ErrNotFound) {
+		// The admin UI only knows the order id (staff orders do not carry the cash entry id).
+		entry, err = c.st.Cash.ByOrderID(ctx, cashID)
+	}
 	if err != nil {
 		return err
 	}

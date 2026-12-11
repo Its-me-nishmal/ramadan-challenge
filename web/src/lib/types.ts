@@ -28,6 +28,7 @@ export interface Product {
   stock_left: number
 }
 export interface BoardFlags { enabled: boolean; show_volunteers: boolean; show_buyers: boolean }
+export interface LeaderPage { rows: LeaderRow[]; total: number; page: number; pages: number; limit: number }
 export interface LeaderRow { rank: number; name: string; packs: number }
 export interface Sale { first_name: string | null; qty: number; product_id: string; area: string | null; at: string }
 export interface CampaignSnapshot {

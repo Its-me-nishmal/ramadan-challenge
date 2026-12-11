@@ -16,6 +16,15 @@ export function Volunteers({ campaignId }: { campaignId: string }) {
   const q = useQuery({ queryKey: key, queryFn: () => authed.admin.volunteers(campaignId), retry: false, staleTime: 10_000 })
   const [adding, setAdding] = useState(false)
 
+  /** Each volunteer's personal sales link (buyers who open it are attributed to them). */
+  async function shareLink(name: string, ref: string) {
+    const url = `${location.origin}/v/${ref}`
+    try {
+      if (navigator.share) await navigator.share({ title: name, text: ml ? `റമദാൻ ചലഞ്ച് · ${name}` : `Ramadan Challenge · ${name}`, url })
+      else { await navigator.clipboard.writeText(url); toast({ title: t('st.copied'), tone: 'success', icon: 'check' }) }
+    } catch { /* cancelled */ }
+  }
+
   async function saveSettings(patch: Partial<VolunteerSettings>) {
     const prev = qc.getQueryData<AdminVolunteersView>(key)
     if (!prev) return
@@ -146,6 +155,8 @@ export function Volunteers({ campaignId }: { campaignId: string }) {
                     <span className="num">{v.phone}</span> · <span className="num font-medium">{v.ref_code}</span>
                   </p>
                 </div>
+                <button type="button" onClick={() => void shareLink(v.name, v.ref_code)} aria-label={`${ml ? 'ലിങ്ക് പങ്കിടുക' : 'Share link'}: ${v.name}`} title={ml ? 'ലിങ്ക് കോപ്പി / പങ്കിടുക' : 'Copy / share link'}
+                  className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-full text-primary hover:bg-surface-2"><Icon name="share" size={18} /></button>
                 <span className="num shrink-0 font-semibold">{groupIN(v.packs ?? 0)}</span>
               </li>
             ))}

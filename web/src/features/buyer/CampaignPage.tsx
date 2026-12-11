@@ -7,6 +7,7 @@ import { useI18n } from '@/lib/i18n'
 import { useCampaignStream } from '@/lib/sse'
 import { groupIN, rupees, rupeesWhole } from '@/lib/format'
 import { ApiError } from '@/lib/api'
+import { forgetMahalIf, saveMahal } from '@/lib/mahal'
 import type { Product } from '@/lib/types'
 import { CampaignSkeleton, LiveChip, MyOrderLink, Ticker } from './LiveBits'
 import { Leaderboard } from './Leaderboard'
@@ -66,6 +67,9 @@ export function CampaignPage({ slug, refCode, volunteerName }: { slug: string; r
     haptic.success()
     ackMilestone()
   }, [milestone]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => { if (snap) saveMahal({ slug: snap.campaign.slug, name: snap.campaign.mahal_name }) }, [snap?.campaign.slug]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (live.error instanceof ApiError && live.error.status === 404) forgetMahalIf(slug) }, [live.error, slug])
 
   const announce = useMemo(() => (snap ? `${t('camp.raised')}: ${rupees(snap.total_paise)}, ${t('camp.progress', { sold: groupIN(snap.packs_sold), goal: groupIN(snap.goal_qty) })}` : ''), [snap?.total_paise, snap?.packs_sold, t]) // eslint-disable-line react-hooks/exhaustive-deps
 

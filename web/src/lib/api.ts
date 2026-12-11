@@ -1,4 +1,4 @@
-import type { BoardFlags, CampaignSnapshot, LeaderRow, CreateOrderBody, CreateOrderResult, OrderView, RefInfo } from './types'
+import type { LeaderPage, BoardFlags, CampaignSnapshot, LeaderRow, CreateOrderBody, CreateOrderResult, OrderView, RefInfo } from './types'
 
 export const API_BASE: string = (import.meta.env.VITE_API_BASE as string | undefined) ?? ''
 
@@ -59,6 +59,11 @@ export const api = {
     request<OrderView>(`/orders/${encodeURIComponent(id)}?t=${encodeURIComponent(trackToken)}`),
   /** Not in CONTRACT v1: resolves a volunteer ref to its campaign slug. Callers must tolerate failure. */
   ref: (ref: string) => request<RefInfo>(`/refs/${encodeURIComponent(ref)}`),
+  leaderboard: (slug: string, p: { kind: 'vol' | 'buy'; period: 'today' | 'all'; q?: string; page: number; limit?: number }) => {
+    const qs = new URLSearchParams({ kind: p.kind, period: p.period, page: String(p.page), limit: String(p.limit ?? 20) })
+    if (p.q) qs.set('q', p.q)
+    return request<LeaderPage>(`/campaigns/${encodeURIComponent(slug)}/leaderboard?${qs}`)
+  },
   ogImageUrl: (ref: string) => `${API_BASE}/v1/og/v/${encodeURIComponent(ref)}.png`,
 }
 

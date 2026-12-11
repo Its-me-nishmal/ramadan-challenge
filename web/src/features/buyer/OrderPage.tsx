@@ -7,6 +7,7 @@ import type { OrderStatus } from '@/lib/types'
 import { LiveChip } from './LiveBits'
 import { ApiError } from '@/lib/api'
 import { lastCampaignSlug } from '@/lib/orderTokens'
+import { savedMahal } from '@/lib/mahal'
 import { rupees } from '@/lib/format'
 import { haptic } from '@/lib/haptic'
 import { markSuccess } from '@/lib/native'
@@ -76,6 +77,12 @@ export function OrderPage({ orderId, token }: { orderId: string; token?: string 
   const stepIcons: IconName[] = ['check', 'package', 'pin', 'sparkle']
   return (
     <div className="space-y-5 pb-6 pt-2" aria-live="polite">
+      <div className="no-print">
+        <Button variant="ghost" className="-ml-2 !min-h-11 gap-1.5 px-3 text-sm font-semibold text-primary" onClick={() => {
+          const home = lastCampaignSlug() ?? savedMahal()?.slug
+          void (home ? navigate({ to: '/c/$slug', params: { slug: home } }) : navigate({ to: '/' }))
+        }}><Icon name="home" size={18} />{t('ord.to_campaign')}</Button>
+      </div>
       <section className="hero-card relative overflow-hidden rounded-xl text-white">
         <div className="relative z-10 flex min-h-[16rem] flex-col items-center justify-end gap-3 p-6 text-center">
           <div className="absolute right-4 top-4"><LiveChip mode={mode} pill /></div>

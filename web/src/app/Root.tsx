@@ -5,6 +5,8 @@ import { useTheme } from '@/lib/theme'
 import { InstallButton, InstallGate, OfflineBanner } from '@/features/pwa/pwa'
 import { hideSplash, useStandalone } from '@/lib/native'
 import { useEffect } from 'react'
+import { StaffChip } from '@/features/auth/StaffChip'
+import { LeaveMahal } from '@/features/buyer/LeaveMahal'
 
 const STAFF = /^\/(volunteer|admin|super)(\/|$)/
 
@@ -28,18 +30,20 @@ export function Root() {
         <div className={`mx-auto flex h-14 ${w} items-center justify-between gap-1 px-3 min-[360px]:px-4`}>
           <Link to="/" className="flex min-h-12 min-w-0 items-center gap-2 text-[1.0625rem] font-bold tracking-tight text-fg min-[360px]:gap-2.5 min-[360px]:text-lg"><Icon name="crescent" size={28} className="shrink-0 text-primary" strokeWidth={2} /><span className="truncate whitespace-nowrap">{t('app.name')}</span></Link>
           <div className="-mr-2 flex shrink-0 items-center">
+            {!staff && <StaffChip />}
             <Button variant="ghost" className="gap-0.5 px-2.5 text-base font-bold text-fg min-[360px]:gap-1 min-[360px]:px-3" onClick={() => setLang(lang === 'ml' ? 'en' : 'ml')} aria-label={`${t('lang.label')}: ${lang === 'ml' ? 'English' : 'മലയാളം'}`}>{lang.toUpperCase()}<Icon name="chevron" size={18} /></Button>
             <Button variant="ghost" size="icon" className="text-fg" onClick={toggle} aria-label={t('theme.toggle')}><Icon name="sun" size={26} className="hidden [:root[data-theme=dark]_&]:block" /><Icon name="moon" size={26} className="[:root[data-theme=dark]_&]:hidden" /></Button>
           </div>
         </div>
       </header>
       <main id="main" className={`mx-auto w-full ${w} flex-1 px-4 pb-8 pt-1`}><Outlet /></main>
-      {!staff && !standalone && (
+      {!staff && (
         <footer className="no-print pb-28 pt-2 text-center text-xs text-muted">
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link to="/legal/$doc" params={{ doc: 'refund' }} className="inline-flex min-h-11 items-center px-3 underline-offset-2 hover:underline">{t('legal.refund')}</Link>
-            <InstallButton />
+            {!standalone && <InstallButton />}
           </div>
+          {/^\/c\/[^/]+$/.test(path) && <div className="mt-1"><LeaveMahal /></div>}
         </footer>
       )}
       <Toaster closeLabel={t('common.close')} />

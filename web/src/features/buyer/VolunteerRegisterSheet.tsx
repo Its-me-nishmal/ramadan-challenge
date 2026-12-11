@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button, Field, Icon, Input, Sheet } from '@/ui'
 import { useI18n } from '@/lib/i18n'
 import { ApiError } from '@/lib/api'
@@ -28,6 +29,7 @@ export function VolunteerRegisterSheet({ open, onOpenChange, campaignSlug, campa
   const [err, setErr] = useState('')
   const [box, setBox] = useState<HTMLDivElement | null>(null)
   const timer = useResendTimer()
+  const qc = useQueryClient()
 
   useEffect(() => {
     if (open) {
@@ -76,12 +78,14 @@ export function VolunteerRegisterSheet({ open, onOpenChange, campaignSlug, campa
         signInDevPhone(res.phone || digits, res.role ?? 'volunteer')
         const vol = await authed.volunteer.register(campaignSlug, name.trim(), res.phone || digits)
         setStatus(vol.status === 'active' ? 'active' : 'pending')
+        void qc.invalidateQueries({ queryKey: ['staff-me'] })
         setStep('done')
       } else {
         const fb = await import('@/features/auth/firebase')
         await fb.confirmOtp(code.trim())
         const vol = await authed.volunteer.register(campaignSlug, name.trim())
         setStatus(vol.status === 'active' ? 'active' : 'pending')
+        void qc.invalidateQueries({ queryKey: ['staff-me'] })
         setStep('done')
       }
     } catch (e) {

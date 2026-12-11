@@ -21,6 +21,7 @@ func (s *Server) routes(mux *http.ServeMux) {
 	// public
 	mux.HandleFunc("GET /healthz", s.healthz)
 	mux.HandleFunc("GET /v1/healthz", s.healthz)
+	mux.HandleFunc("GET /v1/campaigns/{slug}/leaderboard", s.publicLeaderboard)
 	mux.HandleFunc("GET /v1/campaigns/{slug}", s.getCampaign)
 	mux.HandleFunc("GET /v1/campaigns/{slug}/stream", s.campaignStream)
 	mux.HandleFunc("POST /v1/orders", s.rateLimited("orders", s.createOrder))
