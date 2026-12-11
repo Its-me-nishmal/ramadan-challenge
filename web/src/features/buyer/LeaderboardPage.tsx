@@ -68,7 +68,7 @@ export function LeaderboardPage({ slug, kind, period, onFilter }: { slug: string
       ) : (
         <>
           <p className="px-1 text-xs text-muted" aria-live="polite">{t('lb.showing', { n: groupIN(rows.length), total: groupIN(total) })}</p>
-          <ol className="space-y-2">
+          <ol className="stagger space-y-2">
             {rows.map((r) => (
               <li key={`${r.rank}-${r.name}`} className="flex min-h-14 items-center gap-3 rounded-xl bg-surface px-3 shadow-card">
                 <span className={`num grid size-9 shrink-0 place-items-center rounded-full text-sm font-bold ${r.rank <= 3 && !q ? MEDAL[r.rank - 1] : 'bg-surface-2 text-muted'}`}>{r.rank}</span>
