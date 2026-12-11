@@ -21,6 +21,9 @@ export function CheckoutSheet({ open, onOpenChange, campaign, products, initialP
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [pickup, setPickup] = useState(campaign.pickup_points.length === 1 ? (campaign.pickup_points[0]?.id ?? '') : '')
+  const [delName, setDelName] = useState('')
+  const [delAddr, setDelAddr] = useState('')
+  const delivery = !!campaign.fulfilment?.delivery
   const [showName, setShowName] = useState(false)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -40,7 +43,8 @@ export function CheckoutSheet({ open, onOpenChange, campaign, products, initialP
     const er: Record<string, string> = {}
     if (name.trim().length < 2) er.name = t('co.err.name')
     if (!PHONE.test(phone.replace(/[\s-]/g, ''))) er.phone = t('co.err.phone')
-    if (campaign.pickup_points.length > 0 && !pickup) er.pickup = t('co.err.pickup')
+    if (!delivery && campaign.pickup_points.length > 0 && !pickup) er.pickup = t('co.err.pickup')
+    if (delivery && campaign.fulfilment?.address_required && !delAddr.trim()) er.addr = t('co.err.addr')
     if (!product || product.stock_left <= 0) er.form = t('co.err.sold_out')
     else if (qty < 1 || qty > max) er.qty = t('co.err.qty', { max })
     setErrors(er)
@@ -50,7 +54,8 @@ export function CheckoutSheet({ open, onOpenChange, campaign, products, initialP
       const digits = phone.replace(/\D/g, '').slice(-10)
       const res = await api.createOrder({
         campaign_slug: campaign.slug, product_id: product.id, qty, buyer_name: name.trim(), buyer_phone: digits,
-        pickup_point: pickup, volunteer_ref: refCode, show_name: showName,
+        pickup_point: delivery ? '' : pickup, volunteer_ref: refCode, show_name: showName,
+        ...(delivery ? { delivery_name: delName.trim(), delivery_address: delAddr.trim() } : {}),
       }, idem.current)
       saveOrderToken(res.order_id, res.track_token, campaign.slug)
       if (boltSupported(res.payu)) {
@@ -95,7 +100,18 @@ export function CheckoutSheet({ open, onOpenChange, campaign, products, initialP
         {errors.qty && <p role="alert" className="text-sm font-medium text-danger">{errors.qty}</p>}
         <Field label={t('co.name')} error={errors.name}>{(a) => <Input id={a.id} aria-describedby={a.describedBy} aria-invalid={a.invalid} autoComplete="name" enterKeyHint="next" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector<HTMLInputElement>('#checkout-form input[type=tel]')?.focus() } }} value={name} onChange={(e) => setName(e.target.value)} />}</Field>
         <Field label={t('co.phone')} error={errors.phone}>{(a) => <Input id={a.id} aria-describedby={a.describedBy} aria-invalid={a.invalid} type="tel" inputMode="tel" enterKeyHint="done" autoComplete="tel-national" placeholder="98765 43210" value={phone} onChange={(e) => setPhone(e.target.value)} />}</Field>
-        {campaign.pickup_points.length > 1 && (
+        {delivery && (
+          <div className="space-y-3 rounded-2xl bg-primary-soft/60 p-3">
+            <p className="flex items-center gap-2 text-sm font-semibold"><Icon name="gift" size={18} className="text-primary" />{t('co.deliv_title')}</p>
+            <p className="-mt-1 text-xs text-muted">{t('co.deliv_hint')}</p>
+            <Field label={t('co.deliv_name')} optionalLabel={t('co.optional')}>{(a) => <Input id={a.id} aria-describedby={a.describedBy} autoComplete="shipping name" maxLength={80} value={delName} onChange={(e) => setDelName(e.target.value)} />}</Field>
+            <Field label={t('co.deliv_addr')} optionalLabel={campaign.fulfilment?.address_required ? undefined : t('co.optional')} error={errors.addr}>
+              {(a) => <textarea id={a.id} aria-describedby={a.describedBy} aria-invalid={a.invalid} rows={3} maxLength={300} autoComplete="shipping street-address" value={delAddr} onChange={(e) => setDelAddr(e.target.value)}
+                className="block w-full rounded-md border border-border bg-surface px-3 py-2.5 text-base text-fg placeholder:text-muted focus-visible:outline-2 focus-visible:outline-ring" />}
+            </Field>
+          </div>
+        )}
+        {!delivery && campaign.pickup_points.length > 1 && (
           <Field label={t('co.pickup')} error={errors.pickup}>
             {(a) => (
               <Select id={a.id} aria-describedby={a.describedBy} aria-invalid={a.invalid} value={pickup} onChange={(e) => setPickup(e.target.value)}>

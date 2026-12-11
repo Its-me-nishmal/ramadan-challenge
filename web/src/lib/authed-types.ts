@@ -53,6 +53,9 @@ export interface StaffOrder {
   volunteer_id?: string
   channel: 'online' | 'cash'
   pickup_point: string
+  delivery?: boolean
+  delivery_name?: string
+  delivery_address?: string
   status: OrderStatus
   receipt_no?: string
   payout_id?: string
@@ -69,7 +72,9 @@ export type CampaignStatus = 'draft' | 'approved' | 'live' | 'closed'
 export interface StaffCampaign {
   id: string; mahal_id: string; slug: string; title_ml: string; title_en: string; state_code: string; goal_qty: number
   starts_at: string; ends_at: string; status: CampaignStatus; pickup_points: string[]; created_at?: string; updated_at?: string
+  fulfilment?: FulfilmentSettings
 }
+export interface FulfilmentSettings { auto_pack: boolean; auto_ready: boolean; delivery: boolean; address_required: boolean }
 export interface CampaignInput {
   mahal_id?: string; slug: string; title_ml: string; title_en: string; state_code?: string; goal_qty: number
   starts_at?: string; ends_at?: string; status?: CampaignStatus; pickup_points: string[]

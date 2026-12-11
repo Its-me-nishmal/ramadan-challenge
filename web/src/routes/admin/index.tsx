@@ -12,6 +12,7 @@ import { LeaderboardAdmin } from '@/features/admin/LeaderboardAdmin'
 import { Volunteers } from '@/features/admin/Volunteers'
 import { PageEditor } from '@/features/admin/PageEditor'
 import { Packs } from '@/features/admin/Packs'
+import { FlowSettings } from '@/features/admin/FlowSettings'
 import { useBoard } from '@/features/admin/useBoard'
 import { Collections } from '@/routes/super/Collections'
 
@@ -30,7 +31,7 @@ function App() {
   const snap = useQuery({ queryKey: ['campaign', current?.slug], queryFn: () => api.campaign(current!.slug), enabled: !!current, staleTime: 60_000, retry: 1 })
   const products = useMemo(() => Object.fromEntries((snap.data?.products ?? []).map((p) => [p.id, pick(p.name_ml, p.name_en)])), [snap.data, pick])
   const titles = useMemo(() => Object.fromEntries(list.map((c) => [c.id, pick(c.title_ml, c.title_en)])), [list, pick])
-  const cur = ['pickup', 'packs', 'volunteers', 'leaderboard', 'page', 'collections', 'payouts'].includes(seg) ? seg : ''
+  const cur = ['pickup', 'packs', 'volunteers', 'leaderboard', 'page', 'flow', 'collections', 'payouts'].includes(seg) ? seg : ''
 
   const body = camps.isLoading ? <ListSkeleton />
     : camps.error ? <ErrorBox error={camps.error} onRetry={() => void camps.refetch()} />
@@ -42,9 +43,10 @@ function App() {
             {list.map((c) => <option key={c.id} value={c.id}>{pick(c.title_ml, c.title_en)}</option>)}
           </Select>
         )}
-        {current && cur === 'pickup' ? <Pickup campaignId={current.id} title={pick(current.title_ml, current.title_en)} board={board} products={products} />
+        {current && cur === 'pickup' ? <Pickup campaignId={current.id} title={pick(current.title_ml, current.title_en)} board={board} products={products} delivery={!!current.fulfilment?.delivery} />
           : current && cur === 'packs' ? <Packs campaignId={current.id} />
           : current && cur === 'volunteers' ? <Volunteers campaignId={current.id} />
+          : current && cur === 'flow' ? <FlowSettings campaignId={current.id} />
           : current && cur === 'page' ? <PageEditor campaignId={current.id} />
           : current && cur === 'leaderboard' ? <LeaderboardAdmin campaignId={current.id} />
           : cur === 'collections' ? <Collections scope="admin" />
@@ -56,10 +58,11 @@ function App() {
     <StaffShell wide title={t('st.admin_title')} mode={board.mode} current={cur} go={go}
       tabs={[
         { seg: '', label: t('st.board'), icon: <Icon name="package" size={22} /> },
-        { seg: 'pickup', label: t('st.pickup_day'), icon: <Icon name="pin" size={22} /> },
+        { seg: 'pickup', label: current?.fulfilment?.delivery ? (lang === 'ml' ? 'ഡെലിവറി' : 'Delivery') : t('st.pickup_day'), icon: <Icon name="pin" size={22} /> },
         { seg: 'packs', label: lang === 'ml' ? 'പാക്കുകൾ' : 'Packs', icon: <Icon name="package" size={22} /> },
         { seg: 'volunteers', label: lang === 'ml' ? 'വോളന്റിയർ' : 'Volunteers', icon: <Icon name="users" size={22} /> },
         { seg: 'leaderboard', label: t('st.leaderboard_tab'), icon: <Icon name="trophy" size={22} /> },
+        { seg: 'flow', label: lang === 'ml' ? 'ഓർഡർ ഫ്ലോ' : 'Order flow', icon: <Icon name="refresh" size={22} /> },
         { seg: 'page', label: lang === 'ml' ? 'പേജ്' : 'Page', icon: <Icon name="sparkle" size={22} /> },
         { seg: 'collections', label: lang === 'ml' ? 'പിരിവ്' : 'Collections', icon: <Icon name="receipt" size={22} /> },
         { seg: 'payouts', label: t('st.payouts'), icon: <Icon name="receipt" size={22} /> },

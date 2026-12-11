@@ -49,14 +49,16 @@ func (s *Server) getCampaign(w http.ResponseWriter, r *http.Request) {
 }
 
 type createOrderReq struct {
-	CampaignSlug string `json:"campaign_slug"`
-	ProductID    string `json:"product_id"`
-	Qty          int    `json:"qty"`
-	BuyerName    string `json:"buyer_name"`
-	BuyerPhone   string `json:"buyer_phone"`
-	PickupPoint  string `json:"pickup_point"`
-	VolunteerRef string `json:"volunteer_ref"`
-	ShowName     bool   `json:"show_name"`
+	CampaignSlug    string `json:"campaign_slug"`
+	ProductID       string `json:"product_id"`
+	Qty             int    `json:"qty"`
+	BuyerName       string `json:"buyer_name"`
+	BuyerPhone      string `json:"buyer_phone"`
+	PickupPoint     string `json:"pickup_point"`
+	DeliveryName    string `json:"delivery_name"`
+	DeliveryAddress string `json:"delivery_address"`
+	VolunteerRef    string `json:"volunteer_ref"`
+	ShowName        bool   `json:"show_name"`
 }
 
 func idemKey(r *http.Request) (string, error) {
@@ -102,6 +104,8 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
 		err = invalid("buyer_name required (max 80 chars)")
 	case !validPhone(req.BuyerPhone):
 		err = invalid("buyer_phone invalid")
+	case len(req.DeliveryName) > 400 || len(req.DeliveryAddress) > 1200:
+		err = invalid("delivery details too long")
 	case len(req.PickupPoint) > 120 || len(req.VolunteerRef) > 40:
 		err = invalid("field too long")
 	}
@@ -111,7 +115,7 @@ func (s *Server) createOrder(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := s.Orders.Create(r.Context(), ports.CreateOrderInput{
 		CampaignSlug: req.CampaignSlug, ProductID: req.ProductID, Qty: req.Qty,
-		BuyerName: req.BuyerName, BuyerPhone: req.BuyerPhone, PickupPoint: strings.TrimSpace(req.PickupPoint),
+		BuyerName: req.BuyerName, BuyerPhone: req.BuyerPhone, PickupPoint: strings.TrimSpace(req.PickupPoint), DeliveryName: req.DeliveryName, DeliveryAddress: req.DeliveryAddress,
 		VolunteerRef: strings.TrimSpace(req.VolunteerRef), ShowName: req.ShowName, IdempotencyKey: key,
 	})
 	if err != nil {

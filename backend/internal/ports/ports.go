@@ -173,15 +173,17 @@ type Actor struct {
 }
 
 type CreateOrderInput struct {
-	CampaignSlug   string
-	ProductID      string
-	Qty            int
-	BuyerName      string
-	BuyerPhone     string
-	PickupPoint    string
-	VolunteerRef   string
-	ShowName       bool
-	IdempotencyKey string
+	CampaignSlug    string
+	ProductID       string
+	Qty             int
+	BuyerName       string
+	BuyerPhone      string
+	PickupPoint     string
+	DeliveryName    string // optional; only used when the campaign is in delivery mode
+	DeliveryAddress string
+	VolunteerRef    string
+	ShowName        bool
+	IdempotencyKey  string
 }
 
 type CreateOrderResult struct {

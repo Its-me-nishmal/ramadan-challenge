@@ -76,8 +76,20 @@ type Campaign struct {
 	VolunteerRegOpen      bool           `json:"volunteer_reg_open" bson:"volunteer_reg_open"`
 	AutoApproveVolunteers bool           `json:"auto_approve_volunteers" bson:"auto_approve_volunteers"`
 	Page                  PageSettings   `json:"page" bson:"page"`
+	Fulfilment            Fulfilment     `json:"fulfilment" bson:"fulfilment"`
 	CreatedAt             time.Time      `json:"created_at" bson:"created_at"`
 	UpdatedAt             time.Time      `json:"updated_at" bson:"updated_at"`
+}
+
+// Fulfilment is the mahal admin's order-flow setup for a campaign.
+// AutoPack: a sold order moves to "packed" by itself. AutoReady: it also moves on to "ready" (implies packing first).
+// Delivery: orders are delivered instead of picked up; the buyer may leave a delivery name/address
+// (optional unless AddressRequired) and no pickup point is asked.
+type Fulfilment struct {
+	AutoPack        bool `json:"auto_pack" bson:"auto_pack"`
+	AutoReady       bool `json:"auto_ready" bson:"auto_ready"`
+	Delivery        bool `json:"delivery" bson:"delivery"`
+	AddressRequired bool `json:"address_required" bson:"address_required"`
 }
 
 // PageSettings is the mahal admin's small customisation of the public campaign page.
@@ -157,25 +169,28 @@ type Buyer struct {
 }
 
 type Order struct {
-	ID             string      `json:"id" bson:"_id"`
-	CampaignID     string      `json:"campaign_id" bson:"campaign_id"`
-	MahalID        string      `json:"mahal_id" bson:"mahal_id"`
-	ProductID      string      `json:"product_id" bson:"product_id"`
-	Qty            int         `json:"qty" bson:"qty"`
-	AmountPaise    Paise       `json:"amount_paise" bson:"amount_paise"`
-	Buyer          Buyer       `json:"buyer" bson:"buyer"`
-	VolunteerID    string      `json:"volunteer_id,omitempty" bson:"volunteer_id,omitempty"`
-	Channel        Channel     `json:"channel" bson:"channel"`
-	PickupPoint    string      `json:"pickup_point" bson:"pickup_point"`
-	DeliveryState  string      `json:"delivery_state" bson:"delivery_state"`
-	Status         OrderStatus `json:"status" bson:"status"`
-	TrackTokenHash string      `json:"-" bson:"track_token_hash"`
-	IdempotencyKey string      `json:"-" bson:"idempotency_key,omitempty"`
-	ReceiptNo      string      `json:"receipt_no,omitempty" bson:"receipt_no,omitempty"`
-	PayoutID       string      `json:"payout_id,omitempty" bson:"payout_id,omitempty"`
-	CollectedAt    *time.Time  `json:"collected_at,omitempty" bson:"collected_at,omitempty"`
-	CreatedAt      time.Time   `json:"created_at" bson:"created_at"`
-	UpdatedAt      time.Time   `json:"updated_at" bson:"updated_at"`
+	ID              string      `json:"id" bson:"_id"`
+	CampaignID      string      `json:"campaign_id" bson:"campaign_id"`
+	MahalID         string      `json:"mahal_id" bson:"mahal_id"`
+	ProductID       string      `json:"product_id" bson:"product_id"`
+	Qty             int         `json:"qty" bson:"qty"`
+	AmountPaise     Paise       `json:"amount_paise" bson:"amount_paise"`
+	Buyer           Buyer       `json:"buyer" bson:"buyer"`
+	VolunteerID     string      `json:"volunteer_id,omitempty" bson:"volunteer_id,omitempty"`
+	Channel         Channel     `json:"channel" bson:"channel"`
+	PickupPoint     string      `json:"pickup_point" bson:"pickup_point"`
+	Delivery        bool        `json:"delivery,omitempty" bson:"delivery,omitempty"` // fulfilled by delivery (campaign mode at order time)
+	DeliveryName    string      `json:"delivery_name,omitempty" bson:"delivery_name,omitempty"`
+	DeliveryAddress string      `json:"delivery_address,omitempty" bson:"delivery_address,omitempty"`
+	DeliveryState   string      `json:"delivery_state" bson:"delivery_state"`
+	Status          OrderStatus `json:"status" bson:"status"`
+	TrackTokenHash  string      `json:"-" bson:"track_token_hash"`
+	IdempotencyKey  string      `json:"-" bson:"idempotency_key,omitempty"`
+	ReceiptNo       string      `json:"receipt_no,omitempty" bson:"receipt_no,omitempty"`
+	PayoutID        string      `json:"payout_id,omitempty" bson:"payout_id,omitempty"`
+	CollectedAt     *time.Time  `json:"collected_at,omitempty" bson:"collected_at,omitempty"`
+	CreatedAt       time.Time   `json:"created_at" bson:"created_at"`
+	UpdatedAt       time.Time   `json:"updated_at" bson:"updated_at"`
 }
 
 type PaymentStatus string

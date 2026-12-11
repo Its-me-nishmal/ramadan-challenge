@@ -32,7 +32,7 @@ function ago(iso: string, now: string): string {
 
 export function OrderRow({ o, products, flash, onOpen, onAct, busy }: { o: StaffOrder; products: ProductNames; flash: boolean; onOpen: () => void; onAct: (o: StaffOrder) => void; busy?: boolean }) {
   const { t } = useI18n()
-  const a = nextAction(o.status)
+  const a = nextAction(o.status, o.delivery)
   const prod = `${o.qty}× ${products[o.product_id] ?? ''}`.trim()
   const when = ago(o.updated_at || o.created_at, t('st.now'))
   return (
@@ -58,13 +58,14 @@ export function OrderRow({ o, products, flash, onOpen, onAct, busy }: { o: Staff
 
 export function OrderDrawer({ o, products, onClose, onAct }: { o: StaffOrder | null; products: ProductNames; onClose: () => void; onAct: (o: StaffOrder) => void }) {
   const { t } = useI18n()
-  const a = o ? nextAction(o.status) : null
+  const a = o ? nextAction(o.status, o.delivery) : null
   const rows: [string, React.ReactNode][] = o ? ([
     [t('st.name'), o.buyer.name],
     [t('st.phone'), o.buyer.phone ? <a key="p" className="font-medium text-primary underline" href={`tel:${o.buyer.phone}`}>{o.buyer.phone}</a> : '-'],
     [t('st.product'), `${o.qty}× ${products[o.product_id] ?? o.product_id}`],
     [t('st.amount'), `${rupees(o.amount_paise)} · ${t(o.channel === 'cash' ? 'st.ch_cash' : 'st.ch_online')}`],
     ...(o.pickup_point ? [[t('st.pickup'), o.pickup_point]] as [string, string][] : []),
+    ...(o.delivery ? [[t('st.deliver'), [o.delivery_name, o.delivery_address].filter(Boolean).join(' · ') || t('st.deliver_none')]] as [string, string][] : []),
     ...(o.receipt_no ? [[t('st.receipt'), o.receipt_no]] as [string, string][] : []),
     [t('st.created'), new Date(o.created_at).toLocaleString()],
     ['ID', <span key="i" className="text-xs text-muted">{o.id}</span>],

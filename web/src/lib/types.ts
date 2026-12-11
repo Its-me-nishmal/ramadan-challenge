@@ -1,6 +1,7 @@
 /** Wire types mirrored from CONTRACT.md sections 4 and 5. Money is int paise. */
 export interface PickupPoint { id: string; name_ml: string; name_en: string }
 export interface PageSettings { about_ml?: string; about_en?: string; notice_ml?: string; notice_en?: string; accent?: string }
+export interface PublicFulfilment { delivery?: boolean; address_required?: boolean }
 export interface Campaign {
   id: string
   slug: string
@@ -15,6 +16,7 @@ export interface Campaign {
   ends_at?: string
   volunteer_reg_open?: boolean
   page?: PageSettings
+  fulfilment?: PublicFulfilment
   board?: BoardFlags
 }
 export interface Product {
@@ -56,6 +58,9 @@ export interface OrderView {
   items: { product_id: string; name_ml: string; name_en: string; qty: number; price_paise: number }[]
   amount_paise: number
   pickup_point: string
+  delivery?: boolean
+  delivery_name?: string
+  delivery_address?: string
   campaign_slug?: string
   buyer_name?: string
   receipt_no?: string | null
@@ -73,6 +78,8 @@ export interface CreateOrderBody {
   buyer_name: string
   buyer_phone: string
   pickup_point: string
+  delivery_name?: string
+  delivery_address?: string
   volunteer_ref?: string
   show_name?: boolean
 }

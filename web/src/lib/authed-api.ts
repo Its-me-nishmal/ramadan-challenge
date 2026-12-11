@@ -3,7 +3,7 @@ import { getAuthMaterial } from '@/features/auth/store'
 import type {
   AdminProductUpdateInput, AdminVolunteer, AdminVolunteersView, AuditRow, AuthMe, BoardAdminView, BoardSettings, CampaignInput, CashOrderBody,
   CreateMahalInput, GstMeter, Mahal, OtpSendResult, OtpVerifyResult, Payout, PayoutPreview, PendingBoard, PendingProductView, ProductInput,
-  CollectionsQuery, CollectionsView, StaffCampaign, StaffOrder, StaffProduct, UpdateMahalInput, Volunteer, VolunteerMe, VolunteerSettings,
+  CollectionsQuery, CollectionsView, FulfilmentSettings, StaffCampaign, StaffOrder, StaffProduct, UpdateMahalInput, Volunteer, VolunteerMe, VolunteerSettings,
 } from './authed-types'
 import type { PageSettings } from './types'
 
@@ -89,6 +89,8 @@ export const authed = {
     verifyCash: (id: string) => authedRequest<{ ok: boolean }>(`/admin/cash/${encodeURIComponent(id)}/verify`, j('POST', {})),
     board: (cid: string) => authedRequest<BoardAdminView>(`/admin/campaigns/${encodeURIComponent(cid)}/board`).then(normBoard),
     saveBoard: (cid: string, b: BoardSettings) => authedRequest<unknown>(`/admin/campaigns/${encodeURIComponent(cid)}/board`, j('PUT', b)),
+    fulfilment: (campId: string) => authedRequest<FulfilmentSettings>(`/admin/campaigns/${encodeURIComponent(campId)}/fulfilment`),
+    saveFulfilment: (campId: string, b: FulfilmentSettings) => authedRequest<FulfilmentSettings & { swept: number }>(`/admin/campaigns/${encodeURIComponent(campId)}/fulfilment`, j('PUT', b)),
     page: (campId: string) => authedRequest<PageSettings>(`/admin/campaigns/${encodeURIComponent(campId)}/page`),
     savePage: (campId: string, b: PageSettings) => authedRequest<PageSettings>(`/admin/campaigns/${encodeURIComponent(campId)}/page`, j('PUT', b)),
     volunteers: (campId: string) => authedRequest<AdminVolunteersView>(`/admin/campaigns/${encodeURIComponent(campId)}/volunteers`),

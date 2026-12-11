@@ -85,3 +85,8 @@ type BoardAgg interface {
 type FullBoarder interface {
 	FullBoard(ctx context.Context, campaignID, kind string, today bool) ([]LeaderRow, error)
 }
+
+// AutoSweeper is implemented by the order service: apply auto-pack/auto-ready to already-sold orders.
+type AutoSweeper interface {
+	SweepAuto(ctx context.Context, campaignID string) int
+}

@@ -69,7 +69,7 @@ export function useBoard(campaignId: string | undefined, multiCampaign: boolean)
     onSettled: () => refetchAll(),
   })
 
-  return { counts: pending.data ?? ZERO, countsLoading: pending.isLoading, countsError: pending.error, mode, flash, act: (order: StaffOrder) => { const a = nextAction(order.status); if (a) act.mutate({ order, action: a }) }, acting: act.isPending, refetch: refetchAll }
+  return { counts: pending.data ?? ZERO, countsLoading: pending.isLoading, countsError: pending.error, mode, flash, act: (order: StaffOrder) => { const a = nextAction(order.status, order.delivery); if (a) act.mutate({ order, action: a }) }, acting: act.isPending, refetch: refetchAll }
 }
 
 export function useTabOrders(campaignId: string | undefined, tab: TabKey) {

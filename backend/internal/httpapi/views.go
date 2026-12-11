@@ -65,8 +65,15 @@ type campaignView struct {
 	Board            domain.BoardSettings  `json:"board"`
 	VolunteerRegOpen bool                  `json:"volunteer_reg_open"`
 	Page             domain.PageSettings   `json:"page"`
+	Fulfilment       publicFulfilment      `json:"fulfilment"`
 	CreatedAt        time.Time             `json:"created_at"`
 	UpdatedAt        time.Time             `json:"updated_at"`
+}
+
+// publicFulfilment is the buyer-visible part of the order-flow setup (auto-pack/ready stay private).
+type publicFulfilment struct {
+	Delivery        bool `json:"delivery"`
+	AddressRequired bool `json:"address_required"`
 }
 
 type snapshotView struct {
@@ -102,7 +109,7 @@ func (s *Server) toSnapshotView(ctx context.Context, snap *ports.CampaignSnapsho
 		Campaign: campaignView{ID: c.ID, MahalID: c.MahalID, MahalName: s.mahalName(ctx, c.MahalID), Slug: c.Slug,
 			TitleML: c.TitleML, TitleEN: c.TitleEN, StateCode: c.StateCode, GoalQty: c.GoalQty,
 			StartsAt: optTime(c.StartsAt), EndsAt: optTime(c.EndsAt), Status: c.Status, PickupPoints: pp,
-			RefundNoteML: refundNoteML, RefundNoteEN: refundNoteEN, Board: c.Board, VolunteerRegOpen: c.VolunteerRegOpen, Page: c.Page, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt},
+			RefundNoteML: refundNoteML, RefundNoteEN: refundNoteEN, Board: c.Board, VolunteerRegOpen: c.VolunteerRegOpen, Page: c.Page, Fulfilment: publicFulfilment{Delivery: c.Fulfilment.Delivery, AddressRequired: c.Fulfilment.AddressRequired}, CreatedAt: c.CreatedAt, UpdatedAt: c.UpdatedAt},
 		TotalPaise: snap.TotalPaise, PacksSold: snap.PacksSold, GoalQty: snap.GoalQty,
 		Products: snap.Products, Leaderboard: b.Rows, Recent: snap.Recent,
 	}
@@ -162,27 +169,30 @@ type orderItem struct {
 
 // publicOrder is the buyer-facing order view (no phone, no internals).
 type publicOrder struct {
-	ID           string             `json:"id"`
-	CampaignID   string             `json:"campaign_id"`
-	CampaignSlug string             `json:"campaign_slug,omitempty"`
-	ProductID    string             `json:"product_id"`
-	Qty          int                `json:"qty"`
-	Items        []orderItem        `json:"items"`
-	AmountPaise  domain.Paise       `json:"amount_paise"`
-	Channel      domain.Channel     `json:"channel"`
-	Status       domain.OrderStatus `json:"status"`
-	PickupPoint  string             `json:"pickup_point"`
-	PickupAt     *time.Time         `json:"pickup_at,omitempty"` // reserved: no source field yet, always omitted
-	ReceiptNo    string             `json:"receipt_no,omitempty"`
-	ReceiptURL   string             `json:"receipt_url,omitempty"`
-	BuyerName    string             `json:"buyer_name"`
-	CreatedAt    time.Time          `json:"created_at"`
-	UpdatedAt    time.Time          `json:"updated_at"`
+	ID              string             `json:"id"`
+	CampaignID      string             `json:"campaign_id"`
+	CampaignSlug    string             `json:"campaign_slug,omitempty"`
+	ProductID       string             `json:"product_id"`
+	Qty             int                `json:"qty"`
+	Items           []orderItem        `json:"items"`
+	AmountPaise     domain.Paise       `json:"amount_paise"`
+	Channel         domain.Channel     `json:"channel"`
+	Status          domain.OrderStatus `json:"status"`
+	PickupPoint     string             `json:"pickup_point"`
+	Delivery        bool               `json:"delivery,omitempty"`
+	DeliveryName    string             `json:"delivery_name,omitempty"`
+	DeliveryAddress string             `json:"delivery_address,omitempty"`
+	PickupAt        *time.Time         `json:"pickup_at,omitempty"` // reserved: no source field yet, always omitted
+	ReceiptNo       string             `json:"receipt_no,omitempty"`
+	ReceiptURL      string             `json:"receipt_url,omitempty"`
+	BuyerName       string             `json:"buyer_name"`
+	CreatedAt       time.Time          `json:"created_at"`
+	UpdatedAt       time.Time          `json:"updated_at"`
 }
 
 func (s *Server) toPublicOrder(ctx context.Context, o *domain.Order) publicOrder {
 	v := publicOrder{ID: o.ID, CampaignID: o.CampaignID, ProductID: o.ProductID, Qty: o.Qty, AmountPaise: o.AmountPaise,
-		Channel: o.Channel, Status: o.Status, PickupPoint: pickupNameEN(o.PickupPoint), ReceiptNo: o.ReceiptNo, BuyerName: o.Buyer.Name,
+		Channel: o.Channel, Status: o.Status, PickupPoint: pickupNameEN(o.PickupPoint), Delivery: o.Delivery, DeliveryName: o.DeliveryName, DeliveryAddress: o.DeliveryAddress, ReceiptNo: o.ReceiptNo, BuyerName: o.Buyer.Name,
 		CreatedAt: o.CreatedAt, UpdatedAt: o.UpdatedAt, Items: []orderItem{}}
 	if o.ReceiptNo != "" {
 		v.ReceiptURL = s.Cfg.PublicBaseURL + "/o/" + o.ID

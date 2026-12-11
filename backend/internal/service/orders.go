@@ -104,7 +104,20 @@ func (s *OrderSvc) Create(ctx context.Context, in ports.CreateOrderInput) (*port
 	if err != nil || prod.CampaignID != camp.ID || !prod.IsSellable() {
 		return nil, fmt.Errorf("%w: product", ports.ErrInvalid)
 	}
-	if len(camp.PickupPoints) > 0 && !contains(camp.PickupPoints, in.PickupPoint) {
+	pickupPoint, delName, delAddr := in.PickupPoint, "", ""
+	if camp.Fulfilment.Delivery {
+		// Delivery campaigns have no pickup point; name and address are optional unless the admin requires the address.
+		pickupPoint = ""
+		var ok1, ok2 bool
+		delName, ok1 = cleanLine(in.DeliveryName, 80, false)
+		delAddr, ok2 = cleanLine(in.DeliveryAddress, 300, true)
+		if !ok1 || !ok2 {
+			return nil, fmt.Errorf("%w: delivery details too long", ports.ErrInvalid)
+		}
+		if camp.Fulfilment.AddressRequired && delAddr == "" {
+			return nil, fmt.Errorf("%w: delivery address required", ports.ErrInvalid)
+		}
+	} else if len(camp.PickupPoints) > 0 && !contains(camp.PickupPoints, in.PickupPoint) {
 		return nil, fmt.Errorf("%w: pickup point", ports.ErrInvalid)
 	}
 	key := ""
@@ -132,7 +145,7 @@ func (s *OrderSvc) Create(ctx context.Context, in ports.CreateOrderInput) (*port
 	o := &domain.Order{
 		ID: orderID, CampaignID: camp.ID, MahalID: camp.MahalID, ProductID: prod.ID, Qty: in.Qty,
 		AmountPaise: prod.PricePaise * int64(in.Qty), Buyer: domain.Buyer{Name: name, Phone: phone, ShowName: in.ShowName},
-		VolunteerID: volID, Channel: domain.ChannelOnline, PickupPoint: in.PickupPoint, DeliveryState: camp.StateCode,
+		VolunteerID: volID, Channel: domain.ChannelOnline, PickupPoint: pickupPoint, Delivery: camp.Fulfilment.Delivery, DeliveryName: delName, DeliveryAddress: delAddr, DeliveryState: camp.StateCode,
 		Status: domain.OrderCreated, TrackTokenHash: hashToken(token), IdempotencyKey: key, CreatedAt: now, UpdatedAt: now,
 	}
 	if err := c.st.Orders.Create(ctx, o); err != nil {
@@ -331,6 +344,7 @@ func (s *OrderSvc) onSuccess(ctx context.Context, o *domain.Order, pay *domain.P
 		return nil
 	}
 	c.publishSale(ctx, paid, camp.GoalQty)
+	c.autoAdvance(ctx, paid)
 	return nil
 }
 
@@ -663,6 +677,7 @@ func (s *OrderSvc) VerifyCash(ctx context.Context, a ports.Actor, cashID string)
 	}
 	c.pub("vol:"+entry.VolunteerID, "cash_state", map[string]any{"id": entry.ID, "state": "verified"})
 	c.publishSale(ctx, verified, goal)
+	c.autoAdvance(ctx, verified)
 	c.audit(ctx, a, "cash.verify", "cash:"+entry.ID, nil, map[string]any{"order_id": o.ID, "amount_paise": o.AmountPaise})
 	return nil
 }

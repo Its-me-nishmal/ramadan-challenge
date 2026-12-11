@@ -22,16 +22,16 @@ function PrintIcon() {
 }
 
 /** Pickup-day list: everything to hand out (paid/packed/ready), grouped by pickup point. Printable (Print button / Ctrl+P). */
-export function Pickup({ campaignId, title, board, products }: { campaignId: string; title: string; board: ReturnType<typeof useBoard>; products: ProductNames }) {
+export function Pickup({ campaignId, title, board, products, delivery = false }: { campaignId: string; title: string; board: ReturnType<typeof useBoard>; products: ProductNames; delivery?: boolean }) {
   const { t, lang } = useI18n()
   const q = useQuery({ queryKey: ['adm-orders', campaignId, 'pickup'], queryFn: () => authed.admin.orders(campaignId, ['paid', 'cash_verified', 'packed', 'ready']), staleTime: 10_000 })
   const orders = q.data ?? []
   const groups = new Map<string, StaffOrder[]>()
-  for (const o of orders) { const k = o.pickup_point || t('st.no_pickup'); groups.set(k, [...(groups.get(k) ?? []), o]) }
+  for (const o of orders) { const k = o.pickup_point || (o.delivery || delivery ? t('st.deliver') : t('st.no_pickup')); groups.set(k, [...(groups.get(k) ?? []), o]) }
   const total = orders.reduce((n, o) => n + o.qty, 0)
 
   const exportCsv = () => {
-    const header = ['Pickup Point', 'Order ID', 'Buyer Name', 'Phone', 'Product', 'Qty', 'Amount (INR)', 'Status', 'Channel', 'Receipt No']
+    const header = ['Pickup Point', 'Order ID', 'Buyer Name', 'Phone', 'Product', 'Qty', 'Amount (INR)', 'Status', 'Channel', 'Receipt No', 'Delivery Name', 'Delivery Address']
     const rows = orders.map((o) => [
       o.pickup_point || t('st.no_pickup'),
       o.id,
@@ -43,6 +43,8 @@ export function Pickup({ campaignId, title, board, products }: { campaignId: str
       o.status,
       o.channel,
       o.receipt_no ?? '',
+      o.delivery_name ?? '',
+      o.delivery_address ?? '',
     ].map(csvCell).join(','))
     const csv = '\uFEFF' + [header.map(csvCell).join(','), ...rows].join('\r\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
@@ -77,10 +79,10 @@ export function Pickup({ campaignId, title, board, products }: { campaignId: str
               <tbody className="divide-y divide-border">
                 {os.map((o) => (
                   <tr key={o.id} className={board.flash.has(o.id) ? 'flash' : undefined}>
-                    <td className="px-4 py-2.5"><div className="font-medium">{o.buyer.name}</div><div className="num text-xs text-muted">{o.buyer.phone}</div></td>
+                    <td className="px-4 py-2.5"><div className="font-medium">{o.buyer.name}</div><div className="num text-xs text-muted">{o.buyer.phone}</div>{(o.delivery_name || o.delivery_address) && <div className="mt-0.5 max-w-[16rem] whitespace-pre-line text-xs text-muted">{[o.delivery_name, o.delivery_address].filter(Boolean).join('\n')}</div>}</td>
                     <td className="py-2.5">{products[o.product_id] ?? ''} ×{o.qty}<div className="text-xs text-muted">{t(`st.s_${o.status}` as 'st.s_paid')}</div></td>
                     <td className="num hidden text-right sm:table-cell">{rupees(o.amount_paise)}</td>
-                    <td className="no-print py-1.5 pr-3 text-right">{o.status === 'ready' && <Button variant="secondary" className="!min-h-11 !px-3 text-sm" disabled={board.acting} onClick={() => board.act(o)}>{t('st.act_collect')}</Button>}</td>
+                    <td className="no-print py-1.5 pr-3 text-right">{o.status === 'ready' && <Button variant="secondary" className="!min-h-11 !px-3 text-sm" disabled={board.acting} onClick={() => board.act(o)}>{t(o.delivery ? 'st.act_deliver' : 'st.act_collect')}</Button>}</td>
                     <td className="hidden w-12 print:table-cell"><span className="inline-block size-5 border border-black" /></td>
                   </tr>
                 ))}

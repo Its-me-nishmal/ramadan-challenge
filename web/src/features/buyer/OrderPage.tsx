@@ -91,6 +91,11 @@ export function OrderPage({ orderId, token }: { orderId: string; token?: string 
             <Icon name={icon} size={38} strokeWidth={2.2} />
           </span>
           <h1 className="text-2xl font-extrabold leading-tight drop-shadow-lg">{title}</h1>
+          {order.delivery && (
+            <p className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-black/35 px-3.5 py-1.5 text-sm font-medium backdrop-blur-md">
+              <Icon name="pin" size={16} className="shrink-0" /><span className="min-w-0 truncate">{order.delivery_address ? `${t('ord.deliver_to')}: ${order.delivery_name ? order.delivery_name + ' · ' : ''}${order.delivery_address.replace(/\s*\n\s*/g, ', ')}` : t('ord.deliver_open')}</span>
+            </p>
+          )}
           {idx >= 0 && order.pickup_point && (
             <p className="inline-flex items-center gap-1.5 rounded-full bg-black/35 px-3.5 py-1.5 text-sm font-medium backdrop-blur-md">
               <Icon name="pin" size={16} className="shrink-0" /><span>{order.pickup_point}</span>

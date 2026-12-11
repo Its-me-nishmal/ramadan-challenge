@@ -33,7 +33,9 @@ var Volunteers = []Volunteer{
 }
 
 type mahalAdder interface{ AddMahal(id, name string) }
-type adminPhoneAdder interface{ AddAdminPhone(phone, mahalID, name, role string) }
+type adminPhoneAdder interface {
+	AddAdminPhone(phone, mahalID, name, role string)
+}
 
 // Seed writes the demo data. Idempotent only on a fresh store (returns the repo's duplicate error otherwise).
 func Seed(ctx context.Context, st *ports.Store, now time.Time) error {

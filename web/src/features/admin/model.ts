@@ -14,13 +14,13 @@ export const TAB_STATUSES: Record<TabKey, OrderStatus[]> = {
   payout_pending: ['collected', 'delivered'],
 }
 
-export interface Action { to: OrderStatus | 'verify'; labelKey: 'st.act_pack' | 'st.act_ready' | 'st.act_collect' | 'st.act_verify' }
+export interface Action { to: OrderStatus | 'verify'; labelKey: 'st.act_pack' | 'st.act_ready' | 'st.act_collect' | 'st.act_deliver' | 'st.act_verify' }
 /** One-tap action for an order in a given status (null = nothing to do). */
-export function nextAction(s: OrderStatus): Action | null {
+export function nextAction(s: OrderStatus, delivery = false): Action | null {
   switch (s) {
     case 'paid': case 'cash_verified': return { to: 'packed', labelKey: 'st.act_pack' }
     case 'packed': return { to: 'ready', labelKey: 'st.act_ready' }
-    case 'ready': return { to: 'collected', labelKey: 'st.act_collect' }
+    case 'ready': return delivery ? { to: 'delivered', labelKey: 'st.act_deliver' } : { to: 'collected', labelKey: 'st.act_collect' }
     case 'cash_recorded': return { to: 'verify', labelKey: 'st.act_verify' }
     default: return null
   }
