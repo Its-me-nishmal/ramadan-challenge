@@ -232,6 +232,8 @@ export const en = {
   'st.order_detail': 'Details',
   'st.otp': 'OTP',
   'st.otp_wrong': 'Wrong code',
+  'snd.on': 'Sound on',
+  'snd.off': 'Sound off',
   'dev.built': 'Built by',
   'dev.name': 'Muhammed Nishmal',
   'dev.portfolio': 'RayanPortal',

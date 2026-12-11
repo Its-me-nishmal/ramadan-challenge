@@ -233,6 +233,8 @@ export const ml: Record<Key, string> = {
   'st.order_detail': 'വിവരങ്ങൾ',
   'st.otp': 'OTP',
   'st.otp_wrong': 'കോഡ് തെറ്റ്',
+  'snd.on': 'ശബ്ദം ഓൺ',
+  'snd.off': 'ശബ്ദം ഓഫ്',
   'dev.built': 'നിർമ്മാണം',
   'dev.name': 'Muhammed Nishmal',
   'dev.portfolio': 'RayanPortal',

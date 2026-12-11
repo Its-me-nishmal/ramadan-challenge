@@ -6,6 +6,7 @@ import { InstallButton, InstallGate, OfflineBanner } from '@/features/pwa/pwa'
 import { hideSplash, useStandalone } from '@/lib/native'
 import { useEffect } from 'react'
 import { StaffChip } from '@/features/auth/StaffChip'
+import { SoundToggle } from '@/features/pwa/SoundToggle'
 import { LeaveMahal } from '@/features/buyer/LeaveMahal'
 
 const STAFF = /^\/(volunteer|admin|super)(\/|$)/
@@ -42,6 +43,7 @@ export function Root() {
           <div className="flex flex-wrap items-center justify-center gap-2">
             <Link to="/legal/$doc" params={{ doc: 'refund' }} className="inline-flex min-h-11 items-center px-3 underline-offset-2 hover:underline">{t('legal.refund')}</Link>
             {!standalone && <InstallButton />}
+            <SoundToggle />
           </div>
           {/^\/c\/[^/]+$/.test(path) && <div className="mt-1"><LeaveMahal /></div>}
           <p className="credit mt-2 flex flex-wrap items-center justify-center gap-x-1 gap-y-0 text-[0.6875rem] text-muted/80">
